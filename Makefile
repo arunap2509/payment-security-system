@@ -30,7 +30,7 @@ guard:
 		if echo "$$FILES" | grep -E '(^|/)\.env(\.|$)' | grep -v '\.env\.example$$' >/dev/null 2>&1; then \
 			echo "FAIL: Tracked .env file detected"; exit 1; \
 		fi; \
-		if [ -n "$$FILES" ] && echo "$$FILES" | xargs grep -nE "(AKIA[0-9A-Z]{16}|-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----|gh[po]_[A-Za-z0-9]{36})" 2>/dev/null; then \
+		if [ -n "$$FILES" ] && echo "$$FILES" | xargs grep -nE 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[po]_[A-Za-z0-9]{36}' 2>/dev/null; then \
 			echo "FAIL: Potential hardcoded secret or private key found"; exit 1; \
 		fi; \
 	fi
