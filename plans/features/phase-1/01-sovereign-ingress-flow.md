@@ -127,6 +127,7 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
 * `services/sovereign-ingress/internal/collector/handler_test.go` *(new)*
 * `services/sovereign-ingress/cmd/sovereign-ingress/main.go` *(new)*
 * `services/sovereign-ingress/cmd/gw-stub/main.go` *(new)*
+* `services/sovereign-ingress/cmd/migrate/main.go` *(new — `goose/v3` runner)*
 
 ---
 
@@ -135,11 +136,12 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
 1. **Create `infra/docker-compose.yml`:**
    * Define Flow 1 services (later features will add Redpanda/Flink/Redis under Compose profiles):
      * `floci`: image `floci/floci:2.6.0`, port `4566:4566`, env `FLOCI_SERVICES=kms,payment-cryptography,dynamodb,sqs,s3`, healthcheck `curl -f http://localhost:4566/health`.
-     * `postgres`: image `postgres:19-alpine`, port `5432:5432`, env `POSTGRES_USER=sovereign`, `POSTGRES_PASSWORD=sovereign_dev`, `POSTGRES_DB=pii_vault`, mount `./migrations:/docker-entrypoint-initdb.d`, healthcheck `pg_isready -U sovereign -d pii_vault`.
+     * `postgres`: image `postgres:19-alpine`, port `5432:5432`, env `POSTGRES_USER=sovereign`, `POSTGRES_PASSWORD=sovereign_dev`, `POSTGRES_DB=pii_vault`, named volume `pg_data:/var/lib/postgresql/data`, healthcheck `pg_isready -U sovereign -d pii_vault` *(no `/docker-entrypoint-initdb.d`; schema is managed by `goose/v3`)*.
      * `jaeger`: image `jaegertracing/jaeger:2.23.0`, ports `16686:16686` (UI), `4318:4318` (OTLP HTTP).
      * `toxiproxy`: image `ghcr.io/shopify/toxiproxy:2.13.0`, ports `8474:8474`, `9091:9091` (optional `profiles: ["chaos"]` for WAN RTT testing).
-2. **Create `infra/migrations/001_create_pii_identities.sql`:**
+2. **Create `infra/migrations/001_create_pii_identities.sql` (Goose versioned migration):**
    ```sql
+   -- +goose Up
    CREATE TABLE IF NOT EXISTS pii_identities (
        account_token VARCHAR(64) PRIMARY KEY,
        card_token    VARCHAR(68) UNIQUE NOT NULL,
@@ -151,11 +153,14 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
        created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
        updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
    );
+
+   -- +goose Down
+   DROP TABLE IF EXISTS pii_identities;
    ```
 3. **Create `infra/scripts/bootstrap-floci.sh`:**
    * Wait for `http://localhost:4566/health`, then idempotently create:
      * KMS key with alias `alias/pii-vault-master` (`SYMMETRIC_DEFAULT`).
-     * Payment Cryptography key with `KeyAlgorithm=HMAC_SHA256`, `KeyUsage=TR31_M3_ISO_9797_3_MAC_KEY`, alias `alias/payment-mac-key`.
+     * Payment Cryptography key with `KeyAlgorithm=HMAC_SHA256`, `KeyUsage=TR31_M7_HMAC_KEY`, alias `alias/payment-mac-key`.
    * Write `KMS_KEY_ALIAS=alias/pii-vault-master` and `PAYMENT_CRYPTO_KEY_ARN=<resolved_arn>` to repo-root `.env.local`.
 4. **Verify Phase A:** `docker compose -f infra/docker-compose.yml up -d && ./infra/scripts/bootstrap-floci.sh`.
 
@@ -190,7 +195,7 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
        * `AuthorizeTransactionResponse`: `string verdict = 1; int32 risk_score = 2;`
 2. **Create `internal/anonymizer/hsm.go`:**
    * Define `type Tokenizer interface { TokenizeCard(ctx context.Context, rawCardNumber string) (string, error) }`.
-   * Implement `FlociHSMTokenizer` using `aws-sdk-go-v2/service/paymentcryptographydata`: enforces a `100ms` bounded `context.WithTimeout`, calls `GenerateMac` with `KeyIdentifier: keyARN`, `MacAlgorithm: HMAC_SHA256`, `MessageData: hex.EncodeToString([]byte(rawCardNumber))`, and returns `constants.TokenPrefixCardV1 + strings.ToLower(out.Mac)`.
+   * Implement `FlociHSMTokenizer` using `aws-sdk-go-v2/service/paymentcryptographydata`: enforces a `100ms` bounded `context.WithTimeout`, calls `GenerateMac` with `KeyIdentifier: keyARN`, `MacAlgorithm: HMAC`, `MessageData: hex.EncodeToString([]byte(rawCardNumber))`, and returns `constants.TokenPrefixCardV1 + strings.ToLower(out.Mac)`.
 3. **Create `cmd/gw-stub/main.go`:**
    * Standalone gRPC server on `:9090` implementing `GlobalGatewayStub`: stores `{card_token -> account_token}` in an in-memory sync map, supports configurable artificial delay via `STUB_DELAY_MS` header/env for timeout testing, and returns `APPROVE` with `risk_score: 90`.
 
@@ -215,9 +220,10 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
      * If `e4` times out (`DeadlineExceeded` / `Unavailable`):
        * If `channel == "POS"` and `amount_minor < FailOpenCapsMinor[currency]` → returns `200 OK` `{tx_id, card_token, verdict: "APPROVE_DEGRADED"}`.
        * Otherwise → returns `504 Gateway Timeout` `{tx_id, card_token, verdict: "DECLINE_TIMEOUT"}`.
-2. **Create `cmd/sovereign-ingress/main.go`:**
-   * Reads env vars (`HTTP_ADDR=":8080"`, `GW_GRPC_ADDR="localhost:9090"`, `DATABASE_URL="postgres://sovereign:sovereign_dev@localhost:5432/pii_vault?sslmode=disable"`, `REGION="IN"`, `FLOCI_ENDPOINT="http://localhost:4566"`, `KMS_KEY_ALIAS="alias/pii-vault-master"`, `PAYMENT_CRYPTO_KEY_ARN`, `OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4318"`).
-   * Wires OTel, Floci AWS SDK clients, `pgxpool`, `gw-stub` gRPC client, and HTTP server wrapped with a top-level `constants.IngressSLACap` (`400ms`) request timeout middleware.
+2. **Create `cmd/sovereign-ingress/main.go` & `cmd/migrate/main.go`:**
+   * `cmd/migrate/main.go`: runs `pressly/goose/v3` (`Up`/`Down`/`Status`) against `DATABASE_URL` using `infra/migrations/`.
+   * `cmd/sovereign-ingress/main.go` reads env vars (`HTTP_ADDR=":8080"`, `GW_GRPC_ADDR="localhost:9090"`, `DATABASE_URL="postgres://sovereign:sovereign_dev@localhost:5432/pii_vault?sslmode=disable"`, `REGION="IN"`, `FLOCI_ENDPOINT="http://localhost:4566"`, `KMS_KEY_ALIAS="alias/pii-vault-master"`, `PAYMENT_CRYPTO_KEY_ARN`, `OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4318"`).
+   * Wires OTel, Floci AWS SDK clients, `pgxpool`, `gw-stub` gRPC client, and a `go-chi/chi/v5` HTTP router (`:8080`) wrapped with a top-level `constants.IngressSLACap` (`400ms`) request timeout middleware.
 
 ---
 

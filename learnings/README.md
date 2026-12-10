@@ -2,4 +2,4 @@
 
 Short, high-signal notes on architectural concepts and deep-dive topics discovered during implementation. Keep entries concise—no raw dumps or bloat.
 
-*(Entries will be added as we implement each phase.)*
+* [Postgres 19 & Floci Payment Cryptography](postgres-19-and-floci-hsm.md) — Volume mount changes in PG 19 and TR-31 HMAC key specs in Floci.

@@ -1,4 +1,4 @@
-.PHONY: guard test test-unit test-integration check fmt hooks
+.PHONY: guard test test-unit test-integration check fmt hooks infra-up infra-down infra-bootstrap
 
 GO_MODS := $(wildcard services/*/go.mod)
 
@@ -61,3 +61,12 @@ test-integration:
 test: test-unit
 
 check: guard test-unit
+
+infra-up:
+	docker compose -f infra/docker-compose.yml up -d
+
+infra-down:
+	docker compose -f infra/docker-compose.yml down
+
+infra-bootstrap: infra-up
+	./infra/scripts/bootstrap-floci.sh

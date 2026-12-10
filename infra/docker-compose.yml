@@ -1,0 +1,48 @@
+services:
+  floci:
+    image: floci/floci:2.6.0
+    container_name: pss-floci
+    ports:
+      - "4566:4566"
+    environment:
+      - FLOCI_SERVICES=kms,payment-cryptography,dynamodb,sqs,s3
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/4566'"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  postgres:
+    image: postgres:19-alpine
+    container_name: pss-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=sovereign
+      - POSTGRES_PASSWORD=sovereign_dev
+      - POSTGRES_DB=pii_vault
+    volumes:
+      - pg_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sovereign -d pii_vault"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    container_name: pss-jaeger
+    ports:
+      - "16686:16686"
+      - "4318:4318"
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    container_name: pss-toxiproxy
+    profiles: ["chaos"]
+    ports:
+      - "8474:8474"
+      - "9091:9091"
+
+volumes:
+  pg_data:
