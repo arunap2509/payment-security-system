@@ -14,7 +14,7 @@ To balance **100,000 TPS design rigor**, **senior/staff distributed systems lear
 │                              PHASE 1 CORE ARCHITECTURE                                 │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ 1. Sovereign Ingress: Go Event Collector + Floci AWS Payment Cryptography              │
-│ 2. Sovereign Store: PostgreSQL 16 (Relational ACID PII Vault with KMS Envelope Enc)    │
+│ 2. Sovereign Store: PostgreSQL 19 (Relational ACID PII Vault with KMS Envelope Enc)    │
 │ 3. Network Physics: Shopify Toxiproxy (Simulated 120ms Cross-Border WAN RTT)          │
 │ 4. Global Core: Envoy Gateway + Go Decision Router + Pure-Go `leaves` ML (<5µs)        │
 │ 5. Feature Store: Direct Redis 7 (Alpine) with 1ms Atomic Lua Sliding Counters         │
@@ -30,7 +30,7 @@ To balance **100,000 TPS design rigor**, **senior/staff distributed systems lear
 ## 2. Key Technology Choices & Architectural Rationale
 
 ### A. Core Hot-Path Compute
-* **Go (Golang 1.23+) for Event Collector & Decision Router:**
+* **Go (Golang 1.26+) for Event Collector & Decision Router:**
   * Sub-millisecond execution, lightweight goroutine concurrency, native HTTP/2 & gRPC connection pooling.
   * Strict `context.WithTimeout(ctx, 350*time.Millisecond)` deadline propagation across all downstream RPCs.
 * **Pure-Go `leaves` for ML Classifier (vs. `yalue/onnxruntime_go`):**
@@ -44,7 +44,7 @@ To balance **100,000 TPS design rigor**, **senior/staff distributed systems lear
 * **Floci AWS Payment Cryptography (`GenerateMac`) for Anonymizer:**
   * Pulling a raw key out of KMS into application Go RAM violates PCI-DSS HSM Level 3/4 standards.
   * Calling Floci's native `payment-cryptography-data:GenerateMac` / `VerifyMac` enforces a true HSM boundary where the raw cryptographic key material **never enters application memory**.
-* **PostgreSQL 16 for Sovereign PII Vault (vs. DynamoDB):**
+* **PostgreSQL 19 for Sovereign PII Vault (vs. DynamoDB):**
   * Gives genuine relational ACID constraints for citizen identity records.
   * Demonstrates the classic fintech architecture: **Relational ACID at the sovereign border ↔ NoSQL multi-master in the global core**.
 
@@ -64,7 +64,7 @@ To balance **100,000 TPS design rigor**, **senior/staff distributed systems lear
   * Local emulation of asynchronous out-of-band push/SMS queues with dead-letter redrive policies and regional fan-out rules.
 
 ### D. Observability & Chaos Testing
-* **Jaeger All-in-One (`jaegertracing/all-in-one`):**
+* **Jaeger v2 (`jaegertracing/jaeger:2.23.0`):**
   * Consumes only **~45 MB of RAM** and requires zero database configuration.
   * Go services emit OpenTelemetry (OTLP) traces to port `4318`.
   * Provides instant waterfall flamegraphs to debug sub-500ms SLA budgets down to the microsecond.
@@ -86,7 +86,7 @@ By eliminating heavy duplicate JVM containers and avoiding separate PyTorch cont
 | **`flink-jobmanager`** | JVM (Flink 2.3) | ~500 MB | Stream coordinator & DAG planner |
 | **`flink-taskmanager`**| JVM (Flink 2.3) | ~500 MB | RocksDB sliding-window state accumulator |
 | **`redis`** | C (Redis 7 Alpine) | ~30 MB | 1ms Lua early rules & feature store |
-| **`postgres`** | C (PostgreSQL 16) | ~60 MB | Sovereign PII Vault with KMS data keys |
+| **`postgres`** | C (PostgreSQL 19) | ~60 MB | Sovereign PII Vault with KMS data keys |
 | **`jaeger`** | Go (All-in-One) | ~45 MB | OpenTelemetry waterfall trace collector & UI |
 | **`toxiproxy`** | Go (Shopify) | ~20 MB | Network chaos & cross-border WAN simulation |
 | **`go-services`** | Go Static Binaries | ~50 MB | Ingress collector, decision router, leaves ML |

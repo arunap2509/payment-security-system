@@ -1,6 +1,6 @@
 # Real-Time Global Payment Security System
 
-A dual-tier, zero-PII global payment fraud and security system designed for sub-500ms synchronous authorization (`>99%` of traffic) and bounded `10–15s` Agentic RAG auditing (`<1%` gray zone), emulated locally with **Floci**, **PostgreSQL 16**, **Redpanda**, **Apache Flink**, **Redis**, and **Jaeger**.
+A dual-tier, zero-PII global payment fraud and security system designed for sub-500ms synchronous authorization (`>99%` of traffic) and bounded `10–15s` Agentic RAG auditing (`<1%` gray zone), emulated locally with **Floci**, **PostgreSQL 19**, **Redpanda**, **Apache Flink**, **Redis**, and **Jaeger**.
 
 ## Documentation & Blueprints
 * **System Architecture & Design:** [PAYMENT_SECURITY_SYSTEM_DESIGN.md](file:///Users/arunap/Project/Lab/payment-security-system/PAYMENT_SECURITY_SYSTEM_DESIGN.md)

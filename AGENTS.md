@@ -11,7 +11,8 @@ Concise instructions and navigation map for any coding agent or developer workin
 * **Architecture Learnings:** [learnings/README.md](file:///Users/arunap/Project/Lab/payment-security-system/learnings/README.md)
 
 ## 2. Engineering & Agent Rules
-1. **Confirm Packages First:** Before implementing, always ask for confirmation on the packages/libraries we plan to use—never default to or add dependencies silently.
+1. **Use Latest Verified Versions:** Always verify and use the latest stable release for languages, libraries, and container images (via live CLI, Docker Hub, or GitHub Releases—never from memory), unless a documented compatibility issue prevents it.
+2. **Confirm Packages First:** Before implementing, always ask for confirmation on the packages/libraries we plan to use—never default to or add dependencies silently.
 2. **Separation of Concerns:** Keep files focused and small; never dump large amounts of unrelated logic into a single file.
 3. **Separate I/O Models & Minimal DB Reads:** Input and output models must be distinct types. When querying a database, fetch only the columns strictly required (no `SELECT *`).
 4. **No Magic Strings:** Move recurring literals (channels, currencies, regions, verdict codes, token prefixes, OTel keys) into a dedicated `constants.go` file.

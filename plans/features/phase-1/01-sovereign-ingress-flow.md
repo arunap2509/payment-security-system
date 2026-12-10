@@ -3,7 +3,7 @@
 > **Status:** Approved (EGM Stage 7 & Stage 9 PASS — Ready for Implementation)  
 > **Blueprint Region:** Region 1 — Sovereign In-Country Boundary (`GDPR / DPDP / RBI — PII Never Leaves`)  
 > **Target Edges:** `e1` (`client-pos <-> event-collector`), `e2` (`event-collector <-> anonymizer`), `e3` (`anonymizer -> pii-vault` on `/enroll` only), `e4` (`anonymizer <-> global-api-gw` stub)  
-> **Tech Stack Alignment:** Supersedes `final-blueprint.json` node subtitles for `anonymizer` (`< 1ms RAM Crypto` → `1–3ms Floci GenerateMac RPC`) and `pii-vault` (`Sovereign Encrypted KV` → `PostgreSQL 16 + Floci KMS`), per [PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](file:///Users/arunap/Project/Lab/payment-security-system/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md).
+> **Tech Stack Alignment:** Supersedes `final-blueprint.json` node subtitles for `anonymizer` (`< 1ms RAM Crypto` → `1–3ms Floci GenerateMac RPC`) and `pii-vault` (`Sovereign Encrypted KV` → `PostgreSQL 19 + Floci KMS`), per [PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](file:///Users/arunap/Project/Lab/payment-security-system/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md).
 
 ---
 
@@ -12,7 +12,7 @@
 Cross-border payment systems must process card swipes and wallet taps at sub-second latency (`P99 < 500ms`) while guaranteeing that citizen Personally Identifiable Information (PII) never crosses national borders. Writing to a database on every payment swipe creates an unacceptable I/O and connection-pool bottleneck at scale, while extracting cryptographic master keys into application RAM violates PCI-DSS Hardware Security Module (HSM) boundaries.
 
 This specification defines the **Phase 1 sovereign ingress flow** inside Region 1 using a strict **Control Plane vs. Data Plane** split:
-1. **Control Plane (`POST /v1/enroll`, runs once per user/card):** Captures citizen PII, generates a random immutable `account_token` and deterministic `card_token`, encrypts PII into `pii-vault` (PostgreSQL 16 + Floci KMS), and registers `{card_token -> account_token, home_region}` (zero PII) into Region 2.
+1. **Control Plane (`POST /v1/enroll`, runs once per user/card):** Captures citizen PII, generates a random immutable `account_token` and deterministic `card_token`, encrypts PII into `pii-vault` (PostgreSQL 19 + Floci KMS), and registers `{card_token -> account_token, home_region}` (zero PII) into Region 2.
 2. **Data Plane (`POST /v1/payments/authorize`, runs every swipe):** Receives only payment attributes (`card_number` or `wallet_token`, `tx_id`, `amount_minor`, `currency`, `merchant_id`, `mcc`, `geo`, `channel`—no name or phone), derives `card_token` deterministically via Floci Payment Cryptography (`GenerateMac`), and forwards the zero-PII payload over `e4` without touching `pii-vault` or any local cache.
 
 ---
@@ -24,7 +24,7 @@ This specification defines the **Phase 1 sovereign ingress flow** inside Region 
 * Enforce a `400ms` total ingress SLA cap with a `350ms` `context.WithTimeout` deadline on downstream `e4` calls and deterministic fail-open/fail-closed behavior.
 * Run `event-collector` and `anonymizer` as in-process Go packages inside a single `sovereign-ingress` binary (`e2`).
 * Derive deterministic `card_token` identifiers via Floci AWS Payment Cryptography (`GenerateMac`, `HMAC_SHA256`) so raw key material never enters Go RAM.
-* Store encrypted citizen PII (`holder_name`, `phone_e164`, `email`, `pan_last4`) in PostgreSQL 16 (`pii_identities`) using Floci KMS `GenerateDataKey` (AES-256-GCM) on `/enroll`, and expose `GetByAccountToken` for future out-of-band notifications (Feature 04).
+* Store encrypted citizen PII (`holder_name`, `phone_e164`, `email`, `pan_last4`) in PostgreSQL 19 (`pii_identities`) using Floci KMS `GenerateDataKey` (AES-256-GCM) on `/enroll`, and expose `GetByAccountToken` for future out-of-band notifications (Feature 04).
 * Provide a gRPC `.proto` contract and local stub server for `e4` (`global-api-gw`), plus OpenTelemetry OTLP traces (`localhost:4318`) to Jaeger with strict PII redaction.
 
 ### Non-Goals
@@ -72,7 +72,7 @@ This specification defines the **Phase 1 sovereign ingress flow** inside Region 
    * **On `/authorize`:** Calls `GenerateMac(HMAC_SHA256)` on the raw `card_number`/wallet token to produce `card_token` (`crd_v1_<64_hex_chars>`), drops raw `card_number` from the outbound struct, and forwards `{tx_id, card_token, amount_minor, currency, merchant_id, mcc, geo_lat, geo_lon, channel, home_region}` over `e4` (`AuthorizeTransaction`). **Makes zero `pii-vault` calls.**
 
 3. **`pii-vault`** (`2–5ms` local read/write; off the `/authorize` hot path)
-   * PostgreSQL 16 ACID table `pii_identities` keyed by `account_token` (`PRIMARY KEY`) with a `UNIQUE` constraint on `card_token` so `/enroll` retries are strictly idempotent.
+   * PostgreSQL 19 ACID table `pii_identities` keyed by `account_token` (`PRIMARY KEY`) with a `UNIQUE` constraint on `card_token` so `/enroll` retries are strictly idempotent.
    * On `Upsert`: calls Floci KMS `GenerateDataKey(AES_256)` to get a fresh plaintext DEK + KMS-encrypted DEK, encrypts `{holder_name, phone_e164, email, pan_last4}` with AES-256-GCM, discards the plaintext DEK immediately after encryption (no RAM DEK cache), and resolves conflicts on `card_token` by returning the existing `account_token`.
    * On `GetByAccountToken` (used by Feature 04 `in-country-notif`): reads the row, calls Floci KMS `Decrypt` on `encrypted_dek`, and decrypts the PII payload.
 
@@ -85,7 +85,7 @@ This specification defines the **Phase 1 sovereign ingress flow** inside Region 
 | **Repeat-Swipe `e3` Bypass** | **Control/Data Plane Split (`/enroll` vs. `/authorize`)** | 1) Write-through Redis cache in Region 1<br>2) In-memory Bloom filter / LRU in `anonymizer` | A Region 1 Redis cache holding raw PANs/PII pulls Redis (AOF/RDB snapshots, replicas) into PCI-DSS 4.0 CDE audit scope, wastes RAM on dormant enrolled cards, and introduces dual-write invalidation hazards. Bloom filters have false positives and break horizontal scaling. Splitting `/enroll` and `/authorize` keeps `/authorize` stateless with zero DB or cache hops. Trade-off: `client-pos` / load tests must call `/enroll` once before `/authorize`. |
 | **Tokenization Crypto** | **Floci Payment Cryptography (`GenerateMac`)** | Fetching raw HMAC key from KMS into Go RAM (`crypto/hmac`) | Extracting keys into Go RAM breaks PCI-DSS HSM isolation. `GenerateMac` keeps keys inside the HSM boundary. Trade-off: adds a `~1–3ms` local RPC hop to Floci instead of pure RAM hashing. |
 | **`e2` Process Boundary** | **In-process Go package interface** | Separate `anonymizer` gRPC server | Running two Go processes inside Region 1 adds protobuf serialization, socket I/O, and extra container healthchecks with no security benefit since both already reside inside the sovereign boundary. Trade-off: if independent HSM-proxy scaling is needed later, the `Tokenizer` interface can be wrapped in gRPC without changing `event-collector`. |
-| **PII Vault Engine** | **PostgreSQL 16 + Floci KMS** | Floci DynamoDB | PostgreSQL provides strict relational schema constraints, transactional `ON CONFLICT` upserts, and indexed uniqueness for citizen identity records without needing secondary index duplication. Trade-off: requires connection pool sizing (`pgxpool`) and vertical/read-replica scaling for bursty enrollment traffic. |
+| **PII Vault Engine** | **PostgreSQL 19 + Floci KMS** | Floci DynamoDB | PostgreSQL provides strict relational schema constraints, transactional `ON CONFLICT` upserts, and indexed uniqueness for citizen identity records without needing secondary index duplication. Trade-off: requires connection pool sizing (`pgxpool`) and vertical/read-replica scaling for bursty enrollment traffic. |
 | **`e4` Stub Transport (Flow 1)** | **Plain gRPC over Docker network** | Local self-signed mTLS cert generation in Flow 1 | Envoy Proxy (`global-api-gw`) owns mTLS termination in Feature 02. Deferring cert generation to Feature 02 avoids duplicate PKI scripts while still locking down the exact `.proto` wire contract in Flow 1. |
 
 ---
@@ -112,7 +112,7 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
 * `infra/scripts/bootstrap-floci.sh` *(new)*
 * `infra/migrations/001_create_pii_identities.sql` *(new)*
 * `proto/sovereign/v1/gateway.proto` *(new)*
-* `services/sovereign-ingress/go.mod` *(new, Go 1.23+)*
+* `services/sovereign-ingress/go.mod` *(new, Go 1.26+)*
 * `services/sovereign-ingress/go.sum` *(generated)*
 * `services/sovereign-ingress/gen/go/sovereign/v1/*.pb.go` *(generated via `protoc`)*
 * `services/sovereign-ingress/internal/constants/constants.go` *(new)*
@@ -134,10 +134,10 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
 
 1. **Create `infra/docker-compose.yml`:**
    * Define Flow 1 services (later features will add Redpanda/Flink/Redis under Compose profiles):
-     * `floci`: image `floci/floci:latest`, port `4566:4566`, env `FLOCI_SERVICES=kms,payment-cryptography,dynamodb,sqs,s3`, healthcheck `curl -f http://localhost:4566/health`.
-     * `postgres`: image `postgres:16-alpine`, port `5432:5432`, env `POSTGRES_USER=sovereign`, `POSTGRES_PASSWORD=sovereign_dev`, `POSTGRES_DB=pii_vault`, mount `./migrations:/docker-entrypoint-initdb.d`, healthcheck `pg_isready -U sovereign -d pii_vault`.
-     * `jaeger`: image `jaegertracing/all-in-one:1.60`, ports `16686:16686` (UI), `4318:4318` (OTLP HTTP).
-     * `toxiproxy`: image `ghcr.io/shopify/toxiproxy:2.9.0`, ports `8474:8474`, `9091:9091` (optional `profiles: ["chaos"]` for WAN RTT testing).
+     * `floci`: image `floci/floci:2.6.0`, port `4566:4566`, env `FLOCI_SERVICES=kms,payment-cryptography,dynamodb,sqs,s3`, healthcheck `curl -f http://localhost:4566/health`.
+     * `postgres`: image `postgres:19-alpine`, port `5432:5432`, env `POSTGRES_USER=sovereign`, `POSTGRES_PASSWORD=sovereign_dev`, `POSTGRES_DB=pii_vault`, mount `./migrations:/docker-entrypoint-initdb.d`, healthcheck `pg_isready -U sovereign -d pii_vault`.
+     * `jaeger`: image `jaegertracing/jaeger:2.23.0`, ports `16686:16686` (UI), `4318:4318` (OTLP HTTP).
+     * `toxiproxy`: image `ghcr.io/shopify/toxiproxy:2.13.0`, ports `8474:8474`, `9091:9091` (optional `profiles: ["chaos"]` for WAN RTT testing).
 2. **Create `infra/migrations/001_create_pii_identities.sql`:**
    ```sql
    CREATE TABLE IF NOT EXISTS pii_identities (
