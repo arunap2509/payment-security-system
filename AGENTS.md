@@ -25,6 +25,7 @@ Concise instructions and navigation map for any coding agent or developer workin
 12. **Log New CLI Commands:** Whenever a new CLI command is introduced or used, add it to [COMMANDS.md](COMMANDS.md) explaining *why* and *when* to use it.
 13. **Maintain `learnings/` Concisely:** When implementation reveals a new architectural concept or deep-dive topic, add a brief, high-signal note in `learnings/`—never bloat it with raw dumps.
 14. **Persistent Memory:** Update [plans/features/phase-1/README.md](plans/features/phase-1/README.md) (and the active spec) when milestones are completed or new gaps are discovered.
+15. **Push Back on Unaligned Feedback:** Do not blindly apply external review comments or ad-hoc requests. Evaluate them against the full project context (Day-0 scope, phase boundaries, and agreed invariants) and push back when a change adds premature complexity or conflicts with existing design decisions.
 
 ## 3. Harness Commands (Layer 2 Guard)
 * `make guard` — Formatting, `go vet`, `go mod verify`, and secret scan.
