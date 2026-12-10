@@ -1,14 +1,14 @@
 # EGM Consolidated Goldfish Review: `01-sovereign-ingress-flow.md`
 
-> **Target Document:** [01-sovereign-ingress-flow.md](file:///Users/arunap/Project/Lab/payment-security-system/plans/features/phase-1/01-sovereign-ingress-flow.md)  
+> **Target Document:** [01-sovereign-ingress-flow.md](01-sovereign-ingress-flow.md)  
 > **Semantic Split Evaluated:** `FeatureRange` (lines 1–108) | `DetailedRange` (lines 109–116)  
-> **Goldfish Context Used:** [final-blueprint.json](file:///Users/arunap/Project/Lab/payment-security-system/final-blueprint.json), [PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](file:///Users/arunap/Project/Lab/payment-security-system/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md) *(withheld from Stage 6)*
+> **Goldfish Context Used:** [final-blueprint.json](../../final-blueprint.json), [PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](../../PHASE_1_TECH_STACK_AND_ARCHITECTURE.md) *(withheld from Stage 6)*
 
 ---
 
 ## Re-Audit Resolution: **PASS (Superseding Draft v2)**
 
-> **Status:** All 6 Blockers, 6 Majors, and 4 Nits below were addressed in [01-sovereign-ingress-flow.md](file:///Users/arunap/Project/Lab/payment-security-system/plans/features/phase-1/01-sovereign-ingress-flow.md) (Control/Data Plane `/enroll` vs. `/authorize` split, exact `.proto` + SQL DDL, `UNIQUE(card_token)` idempotency, `400ms`/`350ms` timeout wiring, and complete Test Plan).
+> **Status:** All 6 Blockers, 6 Majors, and 4 Nits below were addressed in [01-sovereign-ingress-flow.md](01-sovereign-ingress-flow.md) (Control/Data Plane `/enroll` vs. `/authorize` split, exact `.proto` + SQL DDL, `UNIQUE(card_token)` idempotency, `400ms`/`350ms` timeout wiring, and complete Test Plan).
 > * **Stage 7 Re-Audit (Feature Spec Standard):** **PASS** (`0 Blockers, 0 Majors`)
 > * **Stage 9 Re-Audit (Implementation Readiness Standard):** **PASS** (`0 Blockers, 0 Majors, 0 Nits`)
 

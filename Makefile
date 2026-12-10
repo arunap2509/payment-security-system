@@ -24,13 +24,13 @@ guard:
 			if [ -f "$$dir/go.sum" ]; then (cd $$dir && go mod verify); fi; \
 		done; \
 	fi
-	@echo "==> [Guard] Scanning tracked files for secrets..."
+	@echo "==> [Guard] Scanning staged and tracked files for secrets..."
 	@if [ -d .git ]; then \
-		FILES=$$(git ls-files); \
-		if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$$' >/dev/null 2>&1; then \
-			echo "FAIL: Tracked .env file detected"; exit 1; \
+		if { git ls-files; git diff --cached --name-only; } | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$$' >/dev/null 2>&1; then \
+			echo "FAIL: Tracked or staged .env file detected"; exit 1; \
 		fi; \
-		if git grep -nE 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[po]_[A-Za-z0-9]{36}' 2>/dev/null; then \
+		if git grep --cached -nE 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[po]_[A-Za-z0-9]{36}' 2>/dev/null || \
+		   git grep -nE 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[po]_[A-Za-z0-9]{36}' 2>/dev/null; then \
 			echo "FAIL: Potential hardcoded secret or private key found"; exit 1; \
 		fi; \
 	fi

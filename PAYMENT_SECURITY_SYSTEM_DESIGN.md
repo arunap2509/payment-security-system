@@ -1,7 +1,7 @@
 # Real-Time Global Payment Security System — Complete End-to-End Blueprint (Phase 1 + Phase 2)
 
-> **Interactive Architecture Diagram:** [architecture-diagram.html](file:///Users/arunap/Project/Lab/payment-security-system/architecture-diagram.html)  
-> **Definitive Blueprint Specification:** [final-blueprint.json](file:///Users/arunap/Project/Lab/payment-security-system/final-blueprint.json)  
+> **Interactive Architecture Diagram:** [architecture-diagram.html](architecture-diagram.html)  
+> **Definitive Blueprint Specification:** [final-blueprint.json](final-blueprint.json)  
 > **Key SLAs:** `99%+ <500ms Sync` | `<1% 10-15s Agentic RAG` | `Zero-PII Global Core`
 
 ---
@@ -177,7 +177,7 @@ The architecture is formally validated across 6 operational perspectives:
   * While the user spends 15–20 seconds retrieving their OTP, the RAG cluster completes vector retrieval, re-ranking, and cited LLM evaluation. The audit report is ready before the OTP is entered!
 
 ### Lens 4: Asynchronous Streaming & Continuous MLOps (`async-mlops`)
-* **The Async "Tee" (`e10`):** Fast-path transactions write a fire-and-forget event containing the transaction payload and the **pre-swipe feature snapshot** into Kafka/Redpanda via a **bounded non-blocking buffer/channel** (with an explicit drop-and-alert backpressure policy if the broker stalls) so broker lag can never leak into the `<500ms` P99 sync path.
+* **The Async "Tee" (`e10`):** Fast-path transactions write a fire-and-forget event containing the transaction payload and the **pre-swipe feature snapshot** into Kafka/Redpanda via a **bounded non-blocking ring buffer**. If the broker stalls and the buffer fills, events spill to a bounded local disk outbox (replayed on recovery); if local spill also saturates, a circuit breaker fires a high-severity alert and tightens edge fail-open caps so audit/Flink velocity blind spots cannot persist silently.
 * **Apache Flink Sliding Windows (`e11`, `e12`, `e13`):**
   * Flink workers partition events by `account_token` and maintain rolling sliding-window accumulators (10m, 1h, 24h, 30d) in local RocksDB.
   * Flink writes pre-computed feature strings to Redis (`e12`) and micro-batches durable transaction logs to DynamoDB (`e13`) every 200ms.
@@ -385,6 +385,6 @@ To build, test, and verify this architecture locally without cloud costs, we emp
 
 | Deliverable | Location | Description |
 | :--- | :--- | :--- |
-| **Interactive Blueprint Visualizer** | [architecture-diagram.html](file:///Users/arunap/Project/Lab/payment-security-system/architecture-diagram.html) | Standalone interactive SVG/HTML viewer with 6-lens toggles, animated edge signal pulses, node selection drawer, search, and pan/zoom. |
-| **Raw Blueprint JSON Specification** | [final-blueprint.json](file:///Users/arunap/Project/Lab/payment-security-system/final-blueprint.json) | The definitive schema specification defining all 4 regions, 24 nodes, 40 edges, coordinates, and lens mappings. |
-| **Technical System Design** | [PAYMENT_SECURITY_SYSTEM_DESIGN.md](file:///Users/arunap/Project/Lab/payment-security-system/PAYMENT_SECURITY_SYSTEM_DESIGN.md) | Comprehensive engineering specification, Mermaid sequence diagrams, storage schemas, and SLA contracts. |
+| **Interactive Blueprint Visualizer** | [architecture-diagram.html](architecture-diagram.html) | Standalone interactive SVG/HTML viewer with 6-lens toggles, animated edge signal pulses, node selection drawer, search, and pan/zoom. |
+| **Raw Blueprint JSON Specification** | [final-blueprint.json](final-blueprint.json) | The definitive schema specification defining all 4 regions, 24 nodes, 40 edges, coordinates, and lens mappings. |
+| **Technical System Design** | [PAYMENT_SECURITY_SYSTEM_DESIGN.md](PAYMENT_SECURITY_SYSTEM_DESIGN.md) | Comprehensive engineering specification, Mermaid sequence diagrams, storage schemas, and SLA contracts. |
