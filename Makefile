@@ -1,35 +1,63 @@
-.PHONY: guard test check fmt hooks
+.PHONY: guard test test-unit test-integration check fmt hooks
 
-GO_SVC_DIR := services/sovereign-ingress
+GO_MODS := $(wildcard services/*/go.mod)
 
 hooks:
 	@if [ -d .git ]; then git config core.hooksPath .githooks && echo "Git hooks path set to .githooks"; else echo "No .git directory yet; skipping git config"; fi
 
 fmt:
-	@if [ -d "$(GO_SVC_DIR)" ]; then gofmt -w $(GO_SVC_DIR); fi
+	@for mod in $(GO_MODS); do \
+		dir=$$(dirname $$mod); \
+		gofmt -w $$dir; \
+	done
 
 guard:
-	@echo "==> [Guard] Checking secrets & formatting..."
-	@if [ -d "$(GO_SVC_DIR)" ] && [ -f "$(GO_SVC_DIR)/go.mod" ]; then \
-		UNFMT=$$(gofmt -l $(GO_SVC_DIR)); \
-		if [ -n "$$UNFMT" ]; then echo "FAIL: Unformatted Go files:\n$$UNFMT"; exit 1; fi; \
-		(cd $(GO_SVC_DIR) && go vet ./...); \
-		if [ -f "$(GO_SVC_DIR)/go.sum" ]; then (cd $(GO_SVC_DIR) && go mod verify); fi; \
+	@echo "==> [Guard] Checking formatting, go vet, and go mod verify..."
+	@if [ -z "$(GO_MODS)" ]; then \
+		echo "    (No Go modules under services/*/go.mod yet — skipping Go checks)"; \
 	else \
-		echo "    (No Go module in $(GO_SVC_DIR) yet — skipping Go checks)"; \
+		for mod in $(GO_MODS); do \
+			dir=$$(dirname $$mod); \
+			UNFMT=$$(gofmt -l $$dir); \
+			if [ -n "$$UNFMT" ]; then echo "FAIL: Unformatted Go files in $$dir:\n$$UNFMT"; exit 1; fi; \
+			(cd $$dir && go vet ./...); \
+			if [ -f "$$dir/go.sum" ]; then (cd $$dir && go mod verify); fi; \
+		done; \
 	fi
-	@echo "==> [Guard] Checking for hardcoded AWS secret patterns..."
-	@if grep -rnE "AKIA[0-9A-Z]{16}" services/ infra/ 2>/dev/null; then \
-		echo "FAIL: Potential hardcoded AWS access key found"; exit 1; \
+	@echo "==> [Guard] Scanning tracked files for secrets..."
+	@if [ -d .git ]; then \
+		FILES=$$(git ls-files); \
+		if echo "$$FILES" | grep -E '(^|/)\.env(\.|$)' | grep -v '\.env\.example$$' >/dev/null 2>&1; then \
+			echo "FAIL: Tracked .env file detected"; exit 1; \
+		fi; \
+		if [ -n "$$FILES" ] && echo "$$FILES" | xargs grep -nE "(AKIA[0-9A-Z]{16}|-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----|gh[po]_[A-Za-z0-9]{36})" 2>/dev/null; then \
+			echo "FAIL: Potential hardcoded secret or private key found"; exit 1; \
+		fi; \
 	fi
 	@echo "==> [Guard] PASS"
 
-test:
-	@echo "==> [Test] Running Go unit tests..."
-	@if [ -d "$(GO_SVC_DIR)" ] && [ -f "$(GO_SVC_DIR)/go.mod" ]; then \
-		(cd $(GO_SVC_DIR) && go test -race ./...); \
+test-unit:
+	@echo "==> [Test: Unit] Running Go unit tests (-short -race)..."
+	@if [ -z "$(GO_MODS)" ]; then \
+		echo "    (No Go modules under services/*/go.mod yet — skipping Go unit tests)"; \
 	else \
-		echo "    (No Go module in $(GO_SVC_DIR) yet — skipping Go tests)"; \
+		for mod in $(GO_MODS); do \
+			dir=$$(dirname $$mod); \
+			(cd $$dir && go test -short -race ./...); \
+		done; \
 	fi
 
-check: guard test
+test-integration:
+	@echo "==> [Test: Integration] Running all Go tests including live Docker/Floci..."
+	@if [ -z "$(GO_MODS)" ]; then \
+		echo "    (No Go modules under services/*/go.mod yet — skipping integration tests)"; \
+	else \
+		for mod in $(GO_MODS); do \
+			dir=$$(dirname $$mod); \
+			(cd $$dir && go test -race -count=1 ./...); \
+		done; \
+	fi
+
+test: test-unit
+
+check: guard test-unit

@@ -13,7 +13,7 @@ Cross-border payment systems must process card swipes and wallet taps at sub-sec
 
 This specification defines the **Phase 1 sovereign ingress flow** inside Region 1 using a strict **Control Plane vs. Data Plane** split:
 1. **Control Plane (`POST /v1/enroll`, runs once per user/card):** Captures citizen PII, generates a random immutable `account_token` and deterministic `card_token`, encrypts PII into `pii-vault` (PostgreSQL 16 + Floci KMS), and registers `{card_token -> account_token, home_region}` (zero PII) into Region 2.
-2. **Data Plane (`POST /v1/payments/authorize`, runs every swipe):** Receives only payment attributes (`pan` or `wallet_token`, `tx_id`, `amount_minor`, `currency`, `mcc`, `geo`, `channel`—no name or phone), derives `card_token` deterministically via Floci Payment Cryptography (`GenerateMac`), and forwards the zero-PII payload over `e4` without touching `pii-vault` or any local cache.
+2. **Data Plane (`POST /v1/payments/authorize`, runs every swipe):** Receives only payment attributes (`card_number` or `wallet_token`, `tx_id`, `amount_minor`, `currency`, `merchant_id`, `mcc`, `geo`, `channel`—no name or phone), derives `card_token` deterministically via Floci Payment Cryptography (`GenerateMac`), and forwards the zero-PII payload over `e4` without touching `pii-vault` or any local cache.
 
 ---
 
@@ -66,10 +66,10 @@ This specification defines the **Phase 1 sovereign ingress flow** inside Region 
      * `200 OK` (`verdict: "APPROVE_DEGRADED"`): `e4` timeout/unavailable when `channel == "POS"` and `amount_minor < failOpenCap[currency]`.
      * `504 Gateway Timeout` (`verdict: "DECLINE_TIMEOUT"`): `e4` timeout/unavailable when `amount_minor >= failOpenCap[currency]` or `channel == "ECOM"`.
 
-2. **`anonymizer`** (`~1–3ms` per Floci `GenerateMac` RPC)
+2. **`anonymizer`** (`~1–3ms` per Floci `GenerateMac` RPC; `100ms` bounded SDK timeout)
    * Invoked in-process by `event-collector` (`e2`).
-   * **On `/enroll`:** Generates random UUIDv4 `account_token` (`acct_<uuid>`), calls Floci Payment Cryptography `GenerateMac(HMAC_SHA256)` on the raw PAN/wallet token to produce deterministic `card_token` (`crd_<64_hex_chars>`), encrypts PII via `pii-vault`, and registers `{card_token, account_token, home_region}` over `e4` (`RegisterCardToken`).
-   * **On `/authorize`:** Calls `GenerateMac(HMAC_SHA256)` on the raw PAN/wallet token to produce `card_token`, drops raw PAN from the outbound struct, and forwards `{tx_id, card_token, amount_minor, currency, mcc, geo_lat, geo_lon, channel, home_region}` over `e4` (`AuthorizeTransaction`). **Makes zero `pii-vault` calls.**
+   * **On `/enroll`:** Generates random UUIDv4 `account_token` (`acct_<uuid>`), calls Floci Payment Cryptography `GenerateMac(HMAC_SHA256)` on the raw `card_number`/wallet token to produce key-versioned deterministic `card_token` (`crd_v1_<64_hex_chars>`), encrypts PII via `pii-vault`, and registers `{card_token, account_token, home_region}` over `e4` (`RegisterCardToken`).
+   * **On `/authorize`:** Calls `GenerateMac(HMAC_SHA256)` on the raw `card_number`/wallet token to produce `card_token` (`crd_v1_<64_hex_chars>`), drops raw `card_number` from the outbound struct, and forwards `{tx_id, card_token, amount_minor, currency, merchant_id, mcc, geo_lat, geo_lon, channel, home_region}` over `e4` (`AuthorizeTransaction`). **Makes zero `pii-vault` calls.**
 
 3. **`pii-vault`** (`2–5ms` local read/write; off the `/authorize` hot path)
    * PostgreSQL 16 ACID table `pii_identities` keyed by `account_token` (`PRIMARY KEY`) with a `UNIQUE` constraint on `card_token` so `/enroll` retries are strictly idempotent.
@@ -93,7 +93,9 @@ This specification defines the **Phase 1 sovereign ingress flow** inside Region 
 ## 5. Risks, Scalability Limits & Mitigations
 
 * **PII Leakage in Logs & Jaeger Traces:** *Risk:* Raw PAN, `holder_name`, or `phone_e164` serialized into OTel spans or `slog` output. *Mitigation:* Wrap sensitive input strings in a `RedactedString` type implementing `fmt.Stringer`, `fmt.GoStringer`, `json.Marshaler`, and `slog.LogValuer` (always returning `"[REDACTED]"`). Enforce an explicit allowlist of non-PII OTel span attributes (`tx_id`, `card_token`, `channel`, `currency`, `home_region`, `verdict`). *(Note: Go's garbage collector may retain immutable string copies in RAM; true hardware memory zeroing is out of scope for managed Go.)*
-* **Floci Outage (`GenerateMac` / KMS):** *Risk:* Floci container becomes unreachable or times out. *Mitigation:* Fail-closed (`503 Service Unavailable`) on both `/enroll` and `/authorize`—raw PANs must never cross `e4`.
+* **Floci Outage (`GenerateMac` / KMS):** *Risk:* Floci container becomes unreachable or stalls. *Mitigation:* Enforce a bounded `100ms` `context.WithTimeout` per Floci SDK call (and circuit breaker on consecutive failures), returning `503 Service Unavailable` (`{"error": "HSM_UNAVAILABLE", "verdict": "DECLINE_HSM_UNAVAILABLE"}`) on both `/enroll` and `/authorize`—raw `card_number` must never cross `e4` or fall back to unmasked egress.
+* **HMAC Key Rotation (`crd_v1_<mac>`):** *Risk:* Rotating the Floci HMAC key (`K1 -> K2`) without versioning breaks historical Redis velocity keys and `CardTokenIndex` lookups. *Mitigation:* Prefix all tokens with a key version (`crd_v1_<64_hex_chars>`) so future rotations can run a dual-key (`v1` + `v2`) lookup window cleanly.
+* **Replay / Duplicate `tx_id`:** *Risk:* POS network retries send the same `tx_id` twice. *Mitigation:* Require UUIDv4 `tx_id` (and optional `Idempotency-Key` header) at `event-collector`; Feature 02 (`decision-router`) enforces the Redis `tx_id` replay window so `event-collector` stays stateless on Day 0.
 * **Partial Failure on `/enroll` (`pii-vault` succeeds, `e4` fails):** *Risk:* `pii_identities` is written in Region 1, then `RegisterCardToken` over `e4` times out. *Mitigation:* Retain the `pii_identities` row and return `503` so the client retries `/enroll`; `Upsert` conflicts on `UNIQUE(card_token)` and returns the existing `account_token` idempotently without creating duplicate PII rows.
 * **Local Scalability Limits:** *Limit:* A single-container Floci instance and local Postgres (`pgxpool` max 20 conns) will saturate around `500–2,000 TPS` locally. *Mitigation:* Accepted for Phase 1 functional and Toxiproxy latency verification (`120ms` simulated WAN RTT on `e4`).
 
@@ -162,7 +164,7 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
 ### Phase B: Shared Constants, Redaction, OTel & `pii-vault` Package
 
 1. **Create `internal/constants/constants.go`:**
-   * Centralize all recurring constants: `ChannelPOS = "POS"`, `ChannelECOM = "ECOM"`, `VerdictApprove = "APPROVE"`, `VerdictApproveDegraded = "APPROVE_DEGRADED"`, `VerdictDeclineTimeout = "DECLINE_TIMEOUT"`, `TokenPrefixAccount = "acct_"`, `TokenPrefixCard = "crd_"`, `DefaultDownstreamTimeout = 350 * time.Millisecond`, `IngressSLACap = 400 * time.Millisecond`, and `FailOpenCapsMinor = map[string]int64{"USD": 10000, "INR": 850000, "EUR": 9200}`.
+   * Centralize all recurring constants: `ChannelPOS = "POS"`, `ChannelECOM = "ECOM"`, `VerdictApprove = "APPROVE"`, `VerdictApproveDegraded = "APPROVE_DEGRADED"`, `VerdictDeclineTimeout = "DECLINE_TIMEOUT"`, `ErrHSMUnavailable = "HSM_UNAVAILABLE"`, `TokenPrefixAccount = "acct_"`, `TokenPrefixCardV1 = "crd_v1_"`, `DefaultFlociTimeout = 100 * time.Millisecond`, `DefaultDownstreamTimeout = 350 * time.Millisecond`, `IngressSLACap = 400 * time.Millisecond`, and `FailOpenCapsMinor = map[string]int64{"USD": 10000, "INR": 850000, "EUR": 9200}`.
 2. **Create `internal/redact/redact.go`:**
    * Define `type RedactedString string` implementing `String()`, `GoString()`, `MarshalJSON()`, and `slog.LogValuer` (all returning `"[REDACTED]"`), plus `Expose() string` for intentional crypto/vault use only.
 3. **Create `internal/telemetry/otel.go`:**
@@ -184,11 +186,11 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
        * `RegisterCardTokenRequest`: `string card_token = 1; string account_token = 2; string home_region = 3;`
        * `RegisterCardTokenResponse`: `bool registered = 1; string status = 2;`
      * `rpc AuthorizeTransaction(AuthorizeTransactionRequest) returns (AuthorizeTransactionResponse)`
-       * `AuthorizeTransactionRequest`: `string tx_id = 1; string card_token = 2; int64 amount_minor = 3; string currency = 4; string mcc = 5; double geo_lat = 6; double geo_lon = 7; string channel = 8; string home_region = 9;`
+       * `AuthorizeTransactionRequest`: `string tx_id = 1; string card_token = 2; int64 amount_minor = 3; string currency = 4; string merchant_id = 5; string mcc = 6; double geo_lat = 7; double geo_lon = 8; string channel = 9; string home_region = 10;`
        * `AuthorizeTransactionResponse`: `string verdict = 1; int32 risk_score = 2;`
 2. **Create `internal/anonymizer/hsm.go`:**
-   * Define `type Tokenizer interface { TokenizeCard(ctx context.Context, rawPAN string) (string, error) }`.
-   * Implement `FlociHSMTokenizer` using `aws-sdk-go-v2/service/paymentcryptographydata`: calls `GenerateMac` with `KeyIdentifier: keyARN`, `MacAlgorithm: HMAC_SHA256`, `MessageData: hex.EncodeToString([]byte(rawPAN))`, and returns `constants.TokenPrefixCard + strings.ToLower(out.Mac)`.
+   * Define `type Tokenizer interface { TokenizeCard(ctx context.Context, rawCardNumber string) (string, error) }`.
+   * Implement `FlociHSMTokenizer` using `aws-sdk-go-v2/service/paymentcryptographydata`: enforces a `100ms` bounded `context.WithTimeout`, calls `GenerateMac` with `KeyIdentifier: keyARN`, `MacAlgorithm: HMAC_SHA256`, `MessageData: hex.EncodeToString([]byte(rawCardNumber))`, and returns `constants.TokenPrefixCardV1 + strings.ToLower(out.Mac)`.
 3. **Create `cmd/gw-stub/main.go`:**
    * Standalone gRPC server on `:9090` implementing `GlobalGatewayStub`: stores `{card_token -> account_token}` in an in-memory sync map, supports configurable artificial delay via `STUB_DELAY_MS` header/env for timeout testing, and returns `APPROVE` with `risk_score: 90`.
 
@@ -198,16 +200,16 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
 
 1. **Create `internal/collector/handler.go`:**
    * **`POST /v1/enroll`**:
-     * Parses `{holder_name, phone_e164, email, pan, home_region}` (using `RedactedString` for PII).
-     * Validates `holder_name`, `phone_e164`, `email` non-empty, and `pan` is digits-only with `12 <= len(pan) <= 19` (guaranteeing `pan_last4` slice safety). `home_region` is optional in JSON; if empty, falls back to regional `REGION` env var (default `"IN"`). Invalid input → `400 Bad Request`.
+     * Parses `{holder_name, phone_e164, email, fcm_device_token, card_number, home_region}` (using `RedactedString` for PII; `fcm_device_token` optional).
+     * Validates `holder_name`, `phone_e164`, `email` non-empty, and `card_number` is digits-only with `12 <= len(card_number) <= 19` (guaranteeing `pan_last4` slice safety). `home_region` is optional in JSON; if empty, falls back to regional `REGION` env var (default `"IN"`). Invalid input → `400 Bad Request`.
      * Generates candidate `account_token = "acct_" + uuid.NewString()`.
-     * Calls `anonymizer.TokenizeCard(ctx, pan.Expose())` → `card_token`. On Floci error → `503 Service Unavailable`.
-     * Calls `vault.Upsert(...)` (extracting `pan_last4` only) and receives the canonical `account_token` (preserving the existing token on `card_token` conflict). On error → `503 Service Unavailable`.
+     * Calls `anonymizer.TokenizeCard(ctx, card_number.Expose())` → `card_token` (`crd_v1_...`). On Floci error → `503 Service Unavailable` (`{"error": "HSM_UNAVAILABLE", "verdict": "DECLINE_HSM_UNAVAILABLE"}`).
+     * Calls `vault.Upsert(...)` (extracting `pan_last4` and optional `fcm_device_token`) and receives the canonical `account_token` (preserving the existing token on `card_token` conflict). On error → `503 Service Unavailable`.
      * Calls `e4Client.RegisterCardToken(...)` with `350ms` timeout. On error, retains Postgres row and returns `503 Service Unavailable`.
      * Returns `201 Created` `{account_token, card_token, status: "ENROLLED"}`.
    * **`POST /v1/payments/authorize`**:
-     * Parses `{tx_id, pan, wallet_token, amount_minor, currency, mcc, geo_lat, geo_lon, channel}` (validates either `pan` or `wallet_token` is non-empty, `amount_minor > 0`, valid `channel`). Attaches `home_region` from `REGION` env var. Invalid → `400 Bad Request`.
-     * Calls `anonymizer.TokenizeCard(ctx, rawIdentifier)` → `card_token`. On Floci error → `503 Service Unavailable`.
+     * Parses `{tx_id, card_number, wallet_token, amount_minor, currency, merchant_id, mcc, geo_lat, geo_lon, channel}` (validates `tx_id` is non-empty UUIDv4—with optional `Idempotency-Key` header propagated to `e4` for Feature 02 replay protection—either `card_number` or `wallet_token` is non-empty, `merchant_id` non-empty, `amount_minor > 0`, valid `channel`). Attaches `home_region` from `REGION` env var. Invalid → `400 Bad Request`.
+     * Calls `anonymizer.TokenizeCard(ctx, rawIdentifier)` → `card_token`. On Floci error/timeout → `503 Service Unavailable` (`{"error": "HSM_UNAVAILABLE", "verdict": "DECLINE_HSM_UNAVAILABLE"}`).
      * Creates child context `ctx, cancel := context.WithTimeout(r.Context(), constants.DefaultDownstreamTimeout)` (`350ms`) and calls `e4Client.AuthorizeTransaction(...)`.
      * If `e4` succeeds → returns `200 OK` `{tx_id, card_token, verdict}`.
      * If `e4` times out (`DeadlineExceeded` / `Unavailable`):

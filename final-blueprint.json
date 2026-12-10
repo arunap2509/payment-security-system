@@ -134,10 +134,10 @@
     {
       "id": "anonymizer",
       "name": "Anonymizer Unit (HSM)",
-      "subtitle": "Stateless HMAC-SHA256 in RAM",
+      "subtitle": "Floci GenerateMac (1-3ms) / RAM HSM (<1ms)",
       "region": "Region 1 — Sovereign In-Country Boundary",
       "mode": "Stateless HSM Hot Path",
-      "sla": "< 1ms RAM Crypto",
+      "sla": "1-3ms Local / <1ms Prod",
       "position": {
         "x": 268,
         "y": 366
@@ -155,7 +155,7 @@
     {
       "id": "pii-vault",
       "name": "PII HV Vault",
-      "subtitle": "In-Country Encrypted KV Map",
+      "subtitle": "PostgreSQL 16 + Floci KMS",
       "region": "Region 1 — Sovereign In-Country Boundary",
       "mode": "Sovereign Encrypted KV",
       "sla": "2-5ms Local Read",

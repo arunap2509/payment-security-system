@@ -177,7 +177,7 @@ The architecture is formally validated across 6 operational perspectives:
   * While the user spends 15–20 seconds retrieving their OTP, the RAG cluster completes vector retrieval, re-ranking, and cited LLM evaluation. The audit report is ready before the OTP is entered!
 
 ### Lens 4: Asynchronous Streaming & Continuous MLOps (`async-mlops`)
-* **The Async "Tee" (`e10`):** Fast-path transactions write a fire-and-forget event containing the transaction payload and the **pre-swipe feature snapshot** into Kafka.
+* **The Async "Tee" (`e10`):** Fast-path transactions write a fire-and-forget event containing the transaction payload and the **pre-swipe feature snapshot** into Kafka/Redpanda via a **bounded non-blocking buffer/channel** (with an explicit drop-and-alert backpressure policy if the broker stalls) so broker lag can never leak into the `<500ms` P99 sync path.
 * **Apache Flink Sliding Windows (`e11`, `e12`, `e13`):**
   * Flink workers partition events by `account_token` and maintain rolling sliding-window accumulators (10m, 1h, 24h, 30d) in local RocksDB.
   * Flink writes pre-computed feature strings to Redis (`e12`) and micro-batches durable transaction logs to DynamoDB (`e13`) every 200ms.

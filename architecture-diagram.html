@@ -1353,11 +1353,11 @@
       {
         id: "anonymizer",
         name: "Anonymizer Unit (HSM)",
-        subtitle: "Stateless HMAC-SHA256 in RAM",
+        subtitle: "Floci GenerateMac / RAM HSM",
         region: "Region 1 — Sovereign In-Country Boundary",
         accent: "#f59e0b",
         mode: "Stateless HSM Hot Path",
-        sla: "< 1ms RAM Crypto",
+        sla: "1-3ms Local / <1ms Prod",
         x: 268, y: 366, w: 180, h: 96,
         lenses: ["sync", "cross-border", "roaming-alert"],
         summary: "Stateless hot-path tokenizer inside tamper-proof FIPS HSM hardware. Wallet tokens pass straight through; raw physical PANs are hashed in volatile RAM via HMAC-SHA256(PAN, K_v2) and wiped immediately — zero database writes on live swipes.",
@@ -1367,7 +1367,7 @@
       {
         id: "pii-vault",
         name: "PII HV Vault",
-        subtitle: "In-Country Encrypted KV Map",
+        subtitle: "PostgreSQL 16 + Floci KMS",
         region: "Region 1 — Sovereign In-Country Boundary",
         accent: "#f59e0b",
         mode: "Sovereign Encrypted KV",

@@ -5,9 +5,10 @@ Reference of CLI commands used in this repository—why each exists and when to 
 | Command | Why Use It | When to Use It |
 | :--- | :--- | :--- |
 | `make hooks` | Points local Git to `.githooks/` so Layer 2 Guard checks run automatically on every commit. | Once after cloning or initializing the repo. |
-| `make guard` | Runs `gofmt -l`, `go vet`, `go mod verify`, and hardcoded AWS secret scans. | Before committing or after editing Go/infra files. |
-| `make test` | Runs Go unit tests with the race detector (`go test -race ./...`). | During Red-Green-Refactor cycles. |
-| `make check` | Runs both `make guard` and `make test`. | At every logical checkpoint (also run automatically by `.githooks/pre-commit`). |
+| `make guard` | Runs `gofmt -l`, `go vet`, `go mod verify`, and tracked-file secret/env scans across all `services/*/go.mod`. | Before committing or after editing Go/infra files. |
+| `make test-unit` | Runs fast Go unit tests (`go test -short -race ./...`) across all `services/*/go.mod`. | During Red-Green-Refactor cycles (and automatically in pre-commit). |
+| `make test-integration` | Runs full Go integration tests (`go test -race -count=1 ./...`) against live Docker/Floci/Postgres. | Manually or in CI after `docker compose up`. |
+| `make check` | Runs both `make guard` and `make test-unit`. | At every logical checkpoint (enforced by `.githooks/pre-commit`). |
 | `open -a "Google Chrome" architecture-diagram.html` | Opens the interactive architecture blueprint in Chrome. | When inspecting regions, nodes, edges, or operational lenses visually. |
 | `aws --version` | Verifies local AWS CLI installation (used with `--endpoint-url=http://localhost:4566` for Floci). | Before running Floci bootstrap or inspecting local DynamoDB/SQS/KMS. |
 | `gh repo edit <owner>/<repo> --visibility public` | Changes GitHub repository visibility via CLI. | When opening a private repo for external review. |
