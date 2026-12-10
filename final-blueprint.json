@@ -1,0 +1,1035 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Real-Time Global Payment Security System — Complete End-to-End Blueprint (Phase 1 + Phase 2)",
+    "slas": [
+      "99%+ <500ms Sync",
+      "<1% 10-15s Agentic RAG",
+      "Zero-PII Global Core"
+    ],
+    "theme": "archify-dark-slate",
+    "viewport": {
+      "width": 2360,
+      "height": 1150
+    }
+  },
+  "regions": [
+    {
+      "id": "region-1-sovereign",
+      "label": "Sovereign In-Country Boundary (GDPR / DPDP / RBI — PII Never Leaves)",
+      "bounds": {
+        "x": 24,
+        "y": 64,
+        "width": 444,
+        "height": 1058
+      },
+      "nodes": [
+        "client-pos",
+        "event-collector",
+        "anonymizer",
+        "pii-vault",
+        "in-country-notif"
+      ]
+    },
+    {
+      "id": "region-2-core",
+      "label": "Global Real-Time Core (99%+ Sync <500ms + Async Streaming)",
+      "bounds": {
+        "x": 504,
+        "y": 64,
+        "width": 750,
+        "height": 638
+      },
+      "nodes": [
+        "global-api-gw",
+        "decision-router",
+        "ml-classifier",
+        "kafka-cluster",
+        "apache-flink",
+        "global-event-bus"
+      ]
+    },
+    {
+      "id": "region-3-storage",
+      "label": "Global Storage & ML Ops (Multi-Master Durability + Hot Cache + Semantic Index)",
+      "bounds": {
+        "x": 504,
+        "y": 826,
+        "width": 1832,
+        "height": 296
+      },
+      "nodes": [
+        "redis-cluster",
+        "dynamodb",
+        "batch-retrainer",
+        "embedding-encoder",
+        "vector-db"
+      ]
+    },
+    {
+      "id": "region-4-rag",
+      "label": "Autonomous Agentic RAG Cluster (<1% Gray Zone 50-80 — 10-15s Audit SLA)",
+      "bounds": {
+        "x": 1296,
+        "y": 64,
+        "width": 1040,
+        "height": 638
+      },
+      "nodes": [
+        "tx-handler",
+        "intent-subquery",
+        "retriever-service",
+        "re-ranker",
+        "llm-service",
+        "self-eval-agent",
+        "rule-enforcement",
+        "reporting-agent"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client-pos",
+      "name": "Client / POS / Wallet",
+      "subtitle": "Physical Card OR Wallet Token",
+      "region": "Region 1 — Sovereign In-Country Boundary",
+      "mode": "External Payment Edge",
+      "sla": "E2E < 500ms (99%+)",
+      "position": {
+        "x": 56,
+        "y": 142
+      },
+      "size": {
+        "width": 180,
+        "height": 96
+      },
+      "lenses": [
+        "sync",
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "event-collector",
+      "name": "Event Collector",
+      "subtitle": "Regional Edge HTTP/gRPC Ingress",
+      "region": "Region 1 — Sovereign In-Country Boundary",
+      "mode": "Sync Edge Ingress",
+      "sla": "5-10ms + 400ms SLA cap",
+      "position": {
+        "x": 268,
+        "y": 142
+      },
+      "size": {
+        "width": 180,
+        "height": 96
+      },
+      "lenses": [
+        "sync",
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "anonymizer",
+      "name": "Anonymizer Unit (HSM)",
+      "subtitle": "Stateless HMAC-SHA256 in RAM",
+      "region": "Region 1 — Sovereign In-Country Boundary",
+      "mode": "Stateless HSM Hot Path",
+      "sla": "< 1ms RAM Crypto",
+      "position": {
+        "x": 268,
+        "y": 366
+      },
+      "size": {
+        "width": 180,
+        "height": 96
+      },
+      "lenses": [
+        "sync",
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "pii-vault",
+      "name": "PII HV Vault",
+      "subtitle": "In-Country Encrypted KV Map",
+      "region": "Region 1 — Sovereign In-Country Boundary",
+      "mode": "Sovereign Encrypted KV",
+      "sla": "2-5ms Local Read",
+      "position": {
+        "x": 56,
+        "y": 366
+      },
+      "size": {
+        "width": 180,
+        "height": 96
+      },
+      "lenses": [
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "in-country-notif",
+      "name": "In-Country Notif (SQS+DLQ)",
+      "subtitle": "De-Tokenize & Global Push/SMS",
+      "region": "Region 1 — Sovereign In-Country Boundary",
+      "mode": "Async Queue + DLQ",
+      "sla": "200-800ms Out-of-Band",
+      "position": {
+        "x": 56,
+        "y": 588
+      },
+      "size": {
+        "width": 180,
+        "height": 96
+      },
+      "lenses": [
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "global-api-gw",
+      "name": "Global API Gateway",
+      "subtitle": "mTLS gRPC + CardTokenIndex",
+      "region": "Region 2 — Global Real-Time Core",
+      "mode": "Sync mTLS gRPC Bridge",
+      "sla": "5-15ms Routing",
+      "position": {
+        "x": 548,
+        "y": 366
+      },
+      "size": {
+        "width": 196,
+        "height": 96
+      },
+      "lenses": [
+        "sync",
+        "cross-border"
+      ]
+    },
+    {
+      "id": "decision-router",
+      "name": "Decision Router",
+      "subtitle": "1ms Rules → ML → Route",
+      "region": "Region 2 — Global Real-Time Core",
+      "mode": "Stateless Sync Orchestrator",
+      "sla": "2-5ms Policy + ML RPC",
+      "position": {
+        "x": 786,
+        "y": 142
+      },
+      "size": {
+        "width": 210,
+        "height": 96
+      },
+      "lenses": [
+        "sync",
+        "async-mlops",
+        "agentic-rag",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "ml-classifier",
+      "name": "ML Classifier (ONNX)",
+      "subtitle": "Stateless XGBoost/LightGBM",
+      "region": "Region 2 — Global Real-Time Core",
+      "mode": "Stateless Sync RPC",
+      "sla": "15-25ms P99 Inference",
+      "position": {
+        "x": 1030,
+        "y": 142
+      },
+      "size": {
+        "width": 196,
+        "height": 96
+      },
+      "lenses": [
+        "sync",
+        "cross-border",
+        "async-mlops"
+      ]
+    },
+    {
+      "id": "kafka-cluster",
+      "name": "Kafka Cluster",
+      "subtitle": "Partitioned by account_token",
+      "region": "Region 2 — Global Real-Time Core",
+      "mode": "Async Event Backbone",
+      "sla": "0ms Sync Blocking",
+      "position": {
+        "x": 786,
+        "y": 366
+      },
+      "size": {
+        "width": 210,
+        "height": 96
+      },
+      "lenses": [
+        "async-mlops"
+      ]
+    },
+    {
+      "id": "apache-flink",
+      "name": "Apache Flink",
+      "subtitle": "1h-30d Windows & Ring CEP",
+      "region": "Region 2 — Global Real-Time Core",
+      "mode": "Async Stateful Streaming",
+      "sla": "100-300ms Async Lag",
+      "position": {
+        "x": 786,
+        "y": 588
+      },
+      "size": {
+        "width": 210,
+        "height": 96
+      },
+      "lenses": [
+        "async-mlops",
+        "cross-border"
+      ]
+    },
+    {
+      "id": "global-event-bus",
+      "name": "Global Event Bus",
+      "subtitle": "Routes Alerts by home_region",
+      "region": "Region 2 — Global Real-Time Core",
+      "mode": "Multi-Region Pub/Sub",
+      "sla": "10-30ms Fan-Out",
+      "position": {
+        "x": 548,
+        "y": 588
+      },
+      "size": {
+        "width": 196,
+        "height": 96
+      },
+      "lenses": [
+        "cross-border",
+        "agentic-rag",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "redis-cluster",
+      "name": "Redis Cluster",
+      "subtitle": "Regional Features, Limits & State",
+      "region": "Region 3 — Global Storage & ML Ops",
+      "mode": "Regional In-Memory Tier",
+      "sla": "1-3ms P99 R/W",
+      "position": {
+        "x": 532,
+        "y": 874
+      },
+      "size": {
+        "width": 310,
+        "height": 110
+      },
+      "lenses": [
+        "sync",
+        "async-mlops",
+        "agentic-rag",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "dynamodb",
+      "name": "DynamoDB Global Tables",
+      "subtitle": "Multi-Master EntityProfile + TxLog",
+      "region": "Region 3 — Global Storage & ML Ops",
+      "mode": "Multi-Master Zero-PII DB",
+      "sla": "5-10ms Local Replica",
+      "position": {
+        "x": 896,
+        "y": 874
+      },
+      "size": {
+        "width": 320,
+        "height": 110
+      },
+      "lenses": [
+        "sync",
+        "cross-border",
+        "async-mlops",
+        "agentic-rag",
+        "vector-sync"
+      ]
+    },
+    {
+      "id": "batch-retrainer",
+      "name": "Batch Retrainer",
+      "subtitle": "Nightly ML-2 Training & Rollout",
+      "region": "Region 3 — Global Storage & ML Ops",
+      "mode": "Nightly MLOps Pipeline",
+      "sla": "Off-Path Batch Job",
+      "position": {
+        "x": 1270,
+        "y": 874
+      },
+      "size": {
+        "width": 290,
+        "height": 110
+      },
+      "lenses": [
+        "async-mlops"
+      ]
+    },
+    {
+      "id": "embedding-encoder",
+      "name": "Embedding / Encoder",
+      "subtitle": "PASS-Only Vector + Metadata",
+      "region": "Region 3 — Global Storage & ML Ops",
+      "mode": "Dual-Path PASS-Only Pipeline",
+      "sla": "Async Path A + RT Path B",
+      "position": {
+        "x": 1614,
+        "y": 874
+      },
+      "size": {
+        "width": 300,
+        "height": 110
+      },
+      "lenses": [
+        "vector-sync"
+      ]
+    },
+    {
+      "id": "vector-db",
+      "name": "Vector DB (HNSW)",
+      "subtitle": "Tenant Filter + Global HNSW ANN",
+      "region": "Region 3 — Global Storage & ML Ops",
+      "mode": "Hybrid Metadata + HNSW",
+      "sla": "< 1ms Search",
+      "position": {
+        "x": 1968,
+        "y": 874
+      },
+      "size": {
+        "width": 336,
+        "height": 110
+      },
+      "lenses": [
+        "agentic-rag",
+        "vector-sync"
+      ]
+    },
+    {
+      "id": "tx-handler",
+      "name": "Transaction Handler",
+      "subtitle": "Entry Orchestrator + Pending State",
+      "region": "Region 4 — Autonomous Agentic RAG Cluster",
+      "mode": "Orchestrator Agent",
+      "sla": "5-15ms Kickoff",
+      "position": {
+        "x": 1320,
+        "y": 186
+      },
+      "size": {
+        "width": 204,
+        "height": 96
+      },
+      "lenses": [
+        "agentic-rag",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "intent-subquery",
+      "name": "Intent & Sub-Query",
+      "subtitle": "Decomposes → S1, S2, S3",
+      "region": "Region 4 — Autonomous Agentic RAG Cluster",
+      "mode": "Query Decomposition Agent",
+      "sla": "150-400ms",
+      "position": {
+        "x": 1572,
+        "y": 186
+      },
+      "size": {
+        "width": 204,
+        "height": 96
+      },
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "retriever-service",
+      "name": "Retriever Service",
+      "subtitle": "Hybrid Vector + Redis → Top-50",
+      "region": "Region 4 — Autonomous Agentic RAG Cluster",
+      "mode": "Hybrid Context Retriever",
+      "sla": "< 5ms Parallel Fetch",
+      "position": {
+        "x": 1824,
+        "y": 186
+      },
+      "size": {
+        "width": 204,
+        "height": 96
+      },
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "re-ranker",
+      "name": "Re-Ranker",
+      "subtitle": "Cross-Encoder: Top-50 → Top-5",
+      "region": "Region 4 — Autonomous Agentic RAG Cluster",
+      "mode": "Precision Cross-Encoder",
+      "sla": "50-150ms",
+      "position": {
+        "x": 2076,
+        "y": 186
+      },
+      "size": {
+        "width": 204,
+        "height": 96
+      },
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "llm-service",
+      "name": "LLM Service + Rate Limiter",
+      "subtitle": "Grounded JSON + Exp. Backoff",
+      "region": "Region 4 — Autonomous Agentic RAG Cluster",
+      "mode": "Grounded Reasoner + Shield",
+      "sla": "3-8s (Fallback on Overload)",
+      "position": {
+        "x": 2076,
+        "y": 486
+      },
+      "size": {
+        "width": 204,
+        "height": 96
+      },
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "self-eval-agent",
+      "name": "Self-Evaluation Agent",
+      "subtitle": "Bounded Critic (Max ≤ 2 Retries)",
+      "region": "Region 4 — Autonomous Agentic RAG Cluster",
+      "mode": "Grounding & Schema Critic",
+      "sla": "100-300ms / check",
+      "position": {
+        "x": 1824,
+        "y": 486
+      },
+      "size": {
+        "width": 204,
+        "height": 96
+      },
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "rule-enforcement",
+      "name": "Rule Enforcement",
+      "subtitle": "100% Deterministic (Zero AI)",
+      "region": "Region 4 — Autonomous Agentic RAG Cluster",
+      "mode": "Deterministic Policy Code",
+      "sla": "< 5ms Zero Hallucination",
+      "position": {
+        "x": 1572,
+        "y": 486
+      },
+      "size": {
+        "width": 204,
+        "height": 96
+      },
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "reporting-agent",
+      "name": "Reporting Agent",
+      "subtitle": "State Flip, Audit Log & PASS Sync",
+      "region": "Region 4 — Autonomous Agentic RAG Cluster",
+      "mode": "Finalizer & Multi-Sink Writer",
+      "sla": "15-40ms Fan-Out",
+      "position": {
+        "x": 1320,
+        "y": 486
+      },
+      "size": {
+        "width": 204,
+        "height": 96
+      },
+      "lenses": [
+        "agentic-rag",
+        "vector-sync",
+        "roaming-alert"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "client-pos",
+      "to": "event-collector",
+      "label": "swipe / wallet token",
+      "style": "solid",
+      "bidirectional": true,
+      "lenses": [
+        "sync",
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "e2",
+      "from": "event-collector",
+      "to": "anonymizer",
+      "label": "raw PAN / token",
+      "style": "solid",
+      "bidirectional": true,
+      "lenses": [
+        "sync",
+        "cross-border"
+      ]
+    },
+    {
+      "id": "e3",
+      "from": "anonymizer",
+      "to": "pii-vault",
+      "label": "1st-time reg / SMS resolve (bypassed on repeat)",
+      "style": "dashed",
+      "bidirectional": true,
+      "lenses": [
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "e4",
+      "from": "anonymizer",
+      "to": "global-api-gw",
+      "label": "sync mTLS gRPC: anonymized tx ↔ verdict",
+      "style": "solid",
+      "bidirectional": true,
+      "lenses": [
+        "sync",
+        "cross-border"
+      ]
+    },
+    {
+      "id": "e5",
+      "from": "global-api-gw",
+      "to": "decision-router",
+      "label": "evaluate ↔ verdict",
+      "style": "solid",
+      "bidirectional": true,
+      "lenses": [
+        "sync",
+        "cross-border"
+      ]
+    },
+    {
+      "id": "e6",
+      "from": "decision-router",
+      "to": "redis-cluster",
+      "label": "1ms early rules + inline Lua velocity",
+      "style": "solid",
+      "bidirectional": true,
+      "lenses": [
+        "sync",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "e7",
+      "from": "decision-router",
+      "to": "ml-classifier",
+      "label": "get risk score (0-100)",
+      "style": "solid",
+      "bidirectional": true,
+      "lenses": [
+        "sync"
+      ]
+    },
+    {
+      "id": "e8",
+      "from": "redis-cluster",
+      "to": "ml-classifier",
+      "label": "read rolling features",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "sync"
+      ]
+    },
+    {
+      "id": "e9",
+      "from": "dynamodb",
+      "to": "ml-classifier",
+      "label": "5-10ms cache-miss fallback (1st-time traveler)",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "sync",
+        "cross-border"
+      ]
+    },
+    {
+      "id": "e10",
+      "from": "decision-router",
+      "to": "kafka-cluster",
+      "label": "async tx + pre-swipe snapshot",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "async-mlops"
+      ]
+    },
+    {
+      "id": "e11",
+      "from": "kafka-cluster",
+      "to": "apache-flink",
+      "label": "keyed by account_token",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "async-mlops"
+      ]
+    },
+    {
+      "id": "e12",
+      "from": "apache-flink",
+      "to": "redis-cluster",
+      "label": "update 1h-30d features & travel_likely",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "async-mlops",
+        "cross-border"
+      ]
+    },
+    {
+      "id": "e13",
+      "from": "apache-flink",
+      "to": "dynamodb",
+      "label": "micro-batched write: Log + EntityProfile",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "async-mlops"
+      ]
+    },
+    {
+      "id": "e14",
+      "from": "dynamodb",
+      "to": "batch-retrainer",
+      "label": "PASS + FAIL + pre-swipe snapshot",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "async-mlops"
+      ]
+    },
+    {
+      "id": "e15",
+      "from": "batch-retrainer",
+      "to": "ml-classifier",
+      "label": "shadow / canary ML-2 swap",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "async-mlops"
+      ]
+    },
+    {
+      "id": "e16",
+      "from": "dynamodb",
+      "to": "embedding-encoder",
+      "label": "Path A: async PASS-only sync",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "vector-sync"
+      ]
+    },
+    {
+      "id": "e17",
+      "from": "embedding-encoder",
+      "to": "vector-db",
+      "label": "upsert vector + account_token metadata",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "vector-sync"
+      ]
+    },
+    {
+      "id": "e18",
+      "from": "decision-router",
+      "to": "global-event-bus",
+      "label": "soft decline / alert (home_region)",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "e19",
+      "from": "global-event-bus",
+      "to": "in-country-notif",
+      "label": "route to home country",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "e20",
+      "from": "in-country-notif",
+      "to": "pii-vault",
+      "label": "read-only: resolve phone/device",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "e21",
+      "from": "in-country-notif",
+      "to": "client-pos",
+      "label": "Push / SMS / 2FA (works globally)",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "cross-border",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "e22",
+      "from": "decision-router",
+      "to": "tx-handler",
+      "label": "<1% gray zone (50-80)",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e23",
+      "from": "tx-handler",
+      "to": "redis-cluster",
+      "label": "set PROCESSING (5m TTL)",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e23b",
+      "from": "tx-handler",
+      "to": "global-event-bus",
+      "label": "optional parallel 2FA",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "e24",
+      "from": "tx-handler",
+      "to": "intent-subquery",
+      "label": "tx + ML score",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e25",
+      "from": "intent-subquery",
+      "to": "retriever-service",
+      "label": "S1, S2, S3 sub-queries",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e26",
+      "from": "retriever-service",
+      "to": "vector-db",
+      "label": "tenant filter S1/S2 + HNSW S3 → Top-50",
+      "style": "solid",
+      "bidirectional": true,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e27",
+      "from": "redis-cluster",
+      "to": "retriever-service",
+      "label": "1-7d recent history",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e28",
+      "from": "retriever-service",
+      "to": "re-ranker",
+      "label": "Top-50 candidates",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e29",
+      "from": "re-ranker",
+      "to": "llm-service",
+      "label": "Top-5 cited facts",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e30",
+      "from": "llm-service",
+      "to": "self-eval-agent",
+      "label": "draft JSON + citations",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e31a",
+      "from": "self-eval-agent",
+      "to": "intent-subquery",
+      "label": "bounded retry ≤ 2 + few-shot",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e31b",
+      "from": "self-eval-agent",
+      "to": "llm-service",
+      "label": "retry LLM + few-shot",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e32",
+      "from": "self-eval-agent",
+      "to": "rule-enforcement",
+      "label": "grounded verdict",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e33",
+      "from": "redis-cluster",
+      "to": "rule-enforcement",
+      "label": "hard compliance rules & limits",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e34",
+      "from": "rule-enforcement",
+      "to": "reporting-agent",
+      "label": "final deterministic verdict",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e35",
+      "from": "reporting-agent",
+      "to": "redis-cluster",
+      "label": "flip state: PASS / FAIL",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e36",
+      "from": "reporting-agent",
+      "to": "dynamodb",
+      "label": "UpdateItem: status + citations",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag"
+      ]
+    },
+    {
+      "id": "e37",
+      "from": "reporting-agent",
+      "to": "global-event-bus",
+      "label": "final user notification",
+      "style": "dashed",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag",
+        "roaming-alert"
+      ]
+    },
+    {
+      "id": "e38",
+      "from": "reporting-agent",
+      "to": "embedding-encoder",
+      "label": "Path B: real-time PASS-only writeback",
+      "style": "solid",
+      "bidirectional": false,
+      "lenses": [
+        "agentic-rag",
+        "vector-sync"
+      ]
+    }
+  ]
+}

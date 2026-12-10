@@ -1,0 +1,2904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Global Payment Security System — Complete End-to-End Blueprint (Phase 1 + Phase 2)</title>
+  <style>
+    /* =========================================================================
+       ARCHIFY DARK SLATE DESIGN SYSTEM — ZERO EXTERNAL DEPENDENCIES
+       ========================================================================= */
+    :root {
+      --bg-canvas: #0b1120;
+      --bg-panel: #0f172a;
+      --bg-card: #111827;
+      --bg-card-alt: #1e293b;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* Region & Flow Accents */
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --violet: #a855f7;
+      --magenta: #ec4899;
+      --coral: #fb923c;
+      --teal: #2dd4bf;
+
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* =========================================================================
+       APP SHELL & TOP NAVIGATION BAR
+       ========================================================================= */
+    .app-shell {
+      height: 100vh;
+      min-height: 680px;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 11px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .topbar-row-1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1 1 420px;
+    }
+
+    .status-beacon {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--emerald);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.9);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      font-size: clamp(0.95rem, 1.35vw, 1.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+
+    .sla-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .sla-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .sla-cyan { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+    .sla-violet { background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.45); color: #d8b4fe; }
+    .sla-amber { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .zoom-group button {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      min-height: 34px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .zoom-group button:hover {
+      background: var(--bg-card-alt);
+      color: var(--text-primary);
+    }
+
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      padding: 0 8px;
+      min-width: 48px;
+      text-align: center;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      min-height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-alt);
+      border-color: #475569;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-amber {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .btn-amber:hover {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--amber);
+    }
+
+    .btn-emerald {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--emerald);
+    }
+
+    /* Flow Lens Filter Bar */
+    .topbar-row-2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding-top: 9px;
+      border-top: 1px solid #1e293b;
+    }
+
+    .lens-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lens-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      min-height: 31px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .lens-pill:hover {
+      background: var(--bg-card-alt);
+      color: var(--text-primary);
+    }
+
+    .lens-pill.is-active {
+      color: #ffffff;
+    }
+
+    .dot {
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .lens-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: #cbd5e1;
+      flex: 1 1 320px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE: INTERACTIVE DIAGRAM + COLLAPSIBLE INSPECTOR DRAWER
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-card {
+      flex: 1 1 auto;
+      min-width: 0;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .svg-viewport {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      background: var(--bg-canvas);
+    }
+
+    .svg-viewport.is-panning {
+      cursor: grabbing;
+    }
+
+    #blueprintSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    /* SVG Interactive Hover & Lens States */
+    .arch-node {
+      cursor: pointer;
+      transition: opacity 0.24s ease;
+    }
+
+    .arch-node:hover .node-rect {
+      fill: #1b2538;
+      stroke-width: 1.75;
+    }
+
+    .arch-node.is-selected .node-rect {
+      fill: #1e293b;
+      stroke-width: 2.4;
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.28));
+    }
+
+    .arch-node.is-dimmed {
+      opacity: 0.14;
+    }
+
+    .arch-edge {
+      cursor: pointer;
+      transition: opacity 0.24s ease;
+    }
+
+    .arch-edge:hover .edge-path {
+      stroke-width: 2.7;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.24));
+    }
+
+    .arch-edge.is-selected .edge-path {
+      stroke-width: 3;
+      filter: drop-shadow(0 0 9px currentColor);
+    }
+
+    .arch-edge.is-dimmed {
+      opacity: 0.07;
+    }
+
+    .arch-edge.is-highlighted .edge-path {
+      stroke-width: 2.3;
+    }
+
+    @keyframes dashMove {
+      from { stroke-dashoffset: 32; }
+      to   { stroke-dashoffset: 0; }
+    }
+
+    .edge-dash-anim {
+      stroke-dasharray: 8 6 !important;
+      animation: dashMove 0.8s linear infinite;
+    }
+
+    /* Legend Footer */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 8px 14px;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .legend-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #cbd5e1;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 0;
+      border-top-width: 2px;
+      border-top-style: solid;
+    }
+    .swatch.dashed { border-top-style: dashed; }
+
+    /* =========================================================================
+       RIGHT-SIDE COLLAPSIBLE INSPECTOR DRAWER
+       ========================================================================= */
+    .inspector-drawer {
+      width: 390px;
+      max-width: 42vw;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width 0.2s ease, opacity 0.2s ease;
+    }
+
+    .inspector-drawer.is-collapsed {
+      display: none;
+    }
+
+    .insp-head {
+      padding: 13px 15px;
+      background: #0b1120;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .insp-head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .insp-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .insp-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+
+    .insp-sub {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-alt);
+      color: var(--text-primary);
+    }
+
+    .insp-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 13px 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .meta-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .meta-label {
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .meta-val {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 3px;
+    }
+
+    .insp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+    }
+
+    .insp-section-title {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .insp-prose {
+      font-size: 0.79rem;
+      color: #dbeafe;
+      line-height: 1.5;
+    }
+
+    .schema-pre {
+      background: #080d1a;
+      border: 1px solid #1e293b;
+      border-radius: 7px;
+      padding: 9px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      line-height: 1.5;
+      color: #a5f3fc;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.48;
+    }
+
+    .bullet-list li {
+      display: flex;
+      gap: 7px;
+    }
+
+    .rationale-box {
+      background: rgba(168, 85, 247, 0.09);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.77rem;
+      color: #e9d5ff;
+      line-height: 1.48;
+    }
+
+    .rationale-box strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #d8b4fe;
+      margin-bottom: 4px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .jump-chip {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .jump-chip:hover {
+      background: #273549;
+      border-color: #64748b;
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       ARCHIFY JSON MODAL
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 900px;
+      max-height: 86vh;
+      background: #0f172a;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 13px 16px;
+      background: #0b1120;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-subbar {
+      padding: 8px 16px;
+      background: #080d1a;
+      border-bottom: 1px solid #1e293b;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-content {
+      flex: 1;
+      overflow: auto;
+      padding: 14px 16px;
+      background: #060a14;
+    }
+
+    .json-code {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+
+    .toast-copy {
+      color: #34d399;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast-copy.is-visible {
+      opacity: 1;
+    }
+
+    @media (max-width: 1120px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .workspace {
+        flex-direction: column;
+        overflow: visible;
+      }
+      .svg-viewport {
+        min-height: 500px;
+      }
+      .inspector-drawer {
+        width: 100%;
+        max-width: none;
+        max-height: 520px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: 8px; }
+      .topbar { padding: 10px; }
+      .lens-summary { white-space: normal; }
+      .meta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- =================================================================== -->
+    <!-- TOP NAVIGATION BAR: TITLE + SLA BADGES + LENS PILLS + CONTROLS      -->
+    <!-- =================================================================== -->
+    <header class="topbar">
+      <div class="topbar-row-1">
+        <div class="brand-group">
+          <span class="status-beacon" aria-hidden="true"></span>
+          <div class="brand-text">
+            <h1>Real-Time Global Payment Security System — Complete End-to-End Blueprint (Phase 1 + Phase 2)</h1>
+            <div class="sla-badges">
+              <span class="sla-pill sla-cyan">99%+ &lt;500ms Sync</span>
+              <span class="sla-pill sla-violet">&lt;1% 10-15s Agentic RAG</span>
+              <span class="sla-pill sla-amber">Zero-PII Global Core</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <div class="zoom-group" role="group" aria-label="Zoom Controls">
+            <button type="button" id="btnZoomOut" title="Zoom Out (−)">−</button>
+            <span class="zoom-readout" id="zoomReadout">100%</span>
+            <button type="button" id="btnZoomIn" title="Zoom In (+)">+</button>
+            <button type="button" id="btnZoomFit" title="Fit diagram to screen">Fit</button>
+          </div>
+          <button type="button" id="btnToggleInspector" class="btn" title="Show or hide Inspector Drawer">Hide Inspector</button>
+          <button type="button" id="btnViewJson" class="btn btn-amber">{ } View Archify JSON</button>
+        </div>
+      </div>
+
+      <div class="topbar-row-2">
+        <div class="lens-bar" id="lensBar" role="tablist" aria-label="Flow Lens Filters">
+          <button type="button" class="lens-pill" data-lens="all" role="tab">
+            <span class="dot" style="background:#f1f5f9;"></span>All Flows
+          </button>
+          <button type="button" class="lens-pill" data-lens="sync" role="tab">
+            <span class="dot" style="background:#38bdf8;"></span>Sync Fast Path (&lt;500ms)
+          </button>
+          <button type="button" class="lens-pill" data-lens="cross-border" role="tab">
+            <span class="dot" style="background:#f59e0b;"></span>Cross-Border &amp; HSM
+          </button>
+          <button type="button" class="lens-pill" data-lens="async-mlops" role="tab">
+            <span class="dot" style="background:#10b981;"></span>Async Flink &amp; MLOps
+          </button>
+          <button type="button" class="lens-pill" data-lens="agentic-rag" role="tab">
+            <span class="dot" style="background:#a855f7;"></span>Gray-Zone Agentic RAG (10-15s)
+          </button>
+          <button type="button" class="lens-pill" data-lens="vector-sync" role="tab">
+            <span class="dot" style="background:#34d399;"></span>PASS-Only Vector Sync
+          </button>
+          <button type="button" class="lens-pill" data-lens="roaming-alert" role="tab">
+            <span class="dot" style="background:#fb923c;"></span>Roaming Alert &amp; 2FA
+          </button>
+        </div>
+
+        <div class="lens-summary" id="lensSummary">
+          <span class="dot" id="lensSummaryDot" style="background:#f1f5f9;"></span>
+          <span id="lensSummaryText">All Flows · 4 Regions · 24 Components · Drag to pan, wheel to zoom, click any node or edge to inspect.</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- MAIN WORKSPACE: INTERACTIVE SVG CANVAS + COLLAPSIBLE INSPECTOR      -->
+    <!-- =================================================================== -->
+    <div class="workspace">
+      <main class="canvas-card">
+        <div class="svg-viewport" id="svgViewport">
+          <svg
+            id="blueprintSvg"
+            viewBox="0 0 2360 1150"
+            preserveAspectRatio="xMidYMid meet"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Real-Time Global Payment Security System Complete End-to-End Architecture Diagram"
+          >
+            <defs>
+              <!-- Subtle Blueprint Dot Grid -->
+              <pattern id="slateGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="1.2" cy="1.2" r="0.85" fill="#1e293b" />
+              </pattern>
+
+              <!-- Directional Arrowhead Markers -->
+              <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#38bdf8" />
+              </marker>
+              <marker id="arr-amber" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#f59e0b" />
+              </marker>
+              <marker id="arr-emerald" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#10b981" />
+              </marker>
+              <marker id="arr-green" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#34d399" />
+              </marker>
+              <marker id="arr-violet" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a855f7" />
+              </marker>
+              <marker id="arr-magenta" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#ec4899" />
+              </marker>
+              <marker id="arr-coral" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#fb923c" />
+              </marker>
+              <marker id="arr-teal" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2dd4bf" />
+              </marker>
+              <marker id="arr-slate" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#94a3b8" />
+              </marker>
+
+              <!-- Glowing Pulse Filter -->
+              <filter id="pulseGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Interactive Pan / Zoom Root -->
+            <g id="viewportRoot">
+              <!-- Extended Slate Backdrop -->
+              <rect x="-800" y="-800" width="3960" height="2750" fill="#0b1120" />
+              <rect x="-800" y="-800" width="3960" height="2750" fill="url(#slateGrid)" />
+
+              <!-- Top Canvas Meta Spec -->
+              <text x="26" y="40" fill="#475569" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5" font-weight="600">
+                ARCHIFY.END-TO-END.V2 · VIEWBOX 2360×1150 · 4 REGIONS · 24 COMPONENTS · 39 ROUTED CONNECTIONS
+              </text>
+
+              <!-- ========================================================= -->
+              <!-- 4 NON-OVERLAPPING COLOR-CODED REGIONS                     -->
+              <!-- ========================================================= -->
+              <g id="regionsLayer">
+                <!-- REGION 1: SOVEREIGN IN-COUNTRY BOUNDARY (Amber/Gold) -->
+                <rect x="24" y="64" width="444" height="1058" rx="15" fill="#17130d" fill-opacity="0.55" stroke="#f59e0b" stroke-opacity="0.72" stroke-width="1.5" stroke-dasharray="7 5" />
+                <rect x="44" y="51" width="388" height="25" rx="7" fill="#0b1120" stroke="#f59e0b" stroke-opacity="0.8" stroke-width="1.15" />
+                <circle cx="58" cy="63.5" r="3.8" fill="#f59e0b" />
+                <text x="70" y="67.5" fill="#fef3c7" font-family="Inter, system-ui, sans-serif" font-size="11.2" font-weight="700">REGION 1 · SOVEREIGN IN-COUNTRY</text>
+                <text x="275" y="67.5" fill="#f59e0b" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.2" font-weight="600">GDPR/DPDP/RBI</text>
+
+                <!-- Sovereign Invariant Summary Box inside Lower Region 1 -->
+                <rect x="56" y="756" width="392" height="334" rx="12" fill="#111827" stroke="#f59e0b" stroke-opacity="0.32" stroke-width="1.1" stroke-dasharray="4 3" />
+                <text x="74" y="782" fill="#fbbf24" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" font-weight="700">ZERO-PII SOVEREIGN INVARIANTS</text>
+                <line x1="74" y1="794" x2="430" y2="794" stroke="#1e293b" stroke-width="1" />
+                <text x="74" y="818" fill="#f1f5f9" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700">1. Wallet vs. Physical Card Cross-Border</text>
+                <text x="74" y="836" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="10.2">• Apple Pay / GPay: pre-provisioned network token passes</text>
+                <text x="83" y="851" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="10.2">straight through — raw PAN never leaves the phone.</text>
+                <text x="74" y="871" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="10.2">• Physical Card: HSM runs HMAC-SHA256(PAN, K_v2) in</text>
+                <text x="83" y="886" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="10.2">volatile RAM (&lt;1ms), wipes PAN immediately. Zero DB writes.</text>
+
+                <text x="74" y="914" fill="#f1f5f9" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700">2. Key-Leak Blast Radius Isolation</text>
+                <text x="74" y="932" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="10.2">• Downstream stores key strictly by random account_token.</text>
+                <text x="74" y="948" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="10.2">• If K1 leaks, each country runs an in-country vault backfill</text>
+                <text x="83" y="963" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="10.2">to update CardTokenIndex (K1→K2) with zero history rewrite.</text>
+
+                <text x="74" y="991" fill="#f1f5f9" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700">3. Global Roaming Alerts (Home De-Tokenization)</text>
+                <text x="74" y="1009" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="10.2">• Foreign alerts carry only {token, home_region: "IN"}.</text>
+                <text x="74" y="1025" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="10.2">• Only home In-Country Notif resolves phone/device from</text>
+                <text x="83" y="1040" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="10.2">PII HV Vault — SMS/Push reaches user roaming in Japan.</text>
+                <rect x="74" y="1055" width="356" height="22" rx="5" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="0.9" />
+                <text x="252" y="1069.5" text-anchor="middle" fill="#fcd34d" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9" font-weight="700">PII NEVER LEAVES SOVEREIGN COUNTRY BOUNDARY</text>
+
+                <!-- REGION 2: GLOBAL REAL-TIME CORE (Cyan/Blue) -->
+                <rect x="504" y="64" width="750" height="638" rx="15" fill="#0d1829" fill-opacity="0.62" stroke="#38bdf8" stroke-opacity="0.68" stroke-width="1.5" />
+                <rect x="524" y="51" width="444" height="25" rx="7" fill="#0b1120" stroke="#38bdf8" stroke-opacity="0.8" stroke-width="1.15" />
+                <circle cx="538" cy="63.5" r="3.8" fill="#38bdf8" />
+                <text x="550" y="67.5" fill="#e0f2fe" font-family="Inter, system-ui, sans-serif" font-size="11.2" font-weight="700">REGION 2 · GLOBAL REAL-TIME CORE</text>
+                <text x="760" y="67.5" fill="#38bdf8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.2" font-weight="600">99%+ Sync &lt;500ms + Async</text>
+
+                <!-- REGION 4: AUTONOMOUS AGENTIC RAG CLUSTER (Violet/Magenta) -->
+                <rect x="1296" y="64" width="1040" height="638" rx="15" fill="#170f26" fill-opacity="0.6" stroke="#a855f7" stroke-opacity="0.72" stroke-width="1.5" />
+                <rect x="1316" y="51" width="482" height="25" rx="7" fill="#0b1120" stroke="#a855f7" stroke-opacity="0.82" stroke-width="1.15" />
+                <circle cx="1330" cy="63.5" r="3.8" fill="#a855f7" />
+                <text x="1342" y="67.5" fill="#f3e8ff" font-family="Inter, system-ui, sans-serif" font-size="11.2" font-weight="700">REGION 4 · AUTONOMOUS AGENTIC RAG CLUSTER</text>
+                <text x="1624" y="67.5" fill="#d8b4fe" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.2" font-weight="600">&lt;1% Gray Zone · 10-15s SLA</text>
+
+                <!-- Dedicated Top Bounded Retry Lane Banner inside Region 4 -->
+                <rect x="1632" y="96" width="690" height="44" rx="9" fill="rgba(236, 72, 153, 0.08)" stroke="#ec4899" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="5 4" />
+                <text x="1644" y="109" fill="#f472b6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8.4" font-weight="700" letter-spacing="0.06em">
+                  DEDICATED TOP BOUNDED RETRY LANE (MAX ≤ 2 RETRIES + FEW-SHOT GROUNDING)
+                </text>
+
+                <!-- Subtle Row Labels inside Region 4 -->
+                <text x="1320" y="176" fill="#64748b" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8.7" font-weight="700" letter-spacing="0.05em">
+                  ROW 1 · ORCHESTRATION, DECOMPOSITION &amp; RETRIEVAL (LEFT → RIGHT)
+                </text>
+                <text x="1320" y="476" fill="#64748b" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8.7" font-weight="700" letter-spacing="0.05em">
+                  ROW 2 · REASONING, SELF-EVALUATION, DETERMINISTIC RULES &amp; REPORTING (RIGHT → LEFT)
+                </text>
+
+                <!-- Inter-Region Bus Highway Guide Label -->
+                <text x="514" y="799" fill="#334155" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8.4" font-weight="700" letter-spacing="0.08em">
+                  DATA PLANE HIGHWAY
+                </text>
+
+                <!-- REGION 3: GLOBAL STORAGE & ML OPS (Emerald/Purple) -->
+                <rect x="504" y="826" width="1832" height="296" rx="15" fill="#0b1a1c" fill-opacity="0.7" stroke="#10b981" stroke-opacity="0.68" stroke-width="1.5" />
+                <rect x="524" y="813" width="526" height="25" rx="7" fill="#0b1120" stroke="#10b981" stroke-opacity="0.82" stroke-width="1.15" />
+                <circle cx="538" cy="825.5" r="3.8" fill="#10b981" />
+                <text x="550" y="829.5" fill="#d1fae5" font-family="Inter, system-ui, sans-serif" font-size="11.2" font-weight="700">REGION 3 · GLOBAL STORAGE &amp; ML OPS</text>
+                <text x="772" y="829.5" fill="#34d399" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.2" font-weight="600">Multi-Master + Hot Cache + Semantic Index</text>
+
+                <!-- Compact Storage Schema Micro-Cards below the 5 Region 3 Nodes -->
+                <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="8.4">
+                  <rect x="532" y="1002" width="310" height="96" rx="8" fill="#0f172a" stroke="#ef4444" stroke-opacity="0.32" stroke-width="1" />
+                  <text x="544" y="1020" fill="#fca5a5" font-weight="700">4 REDIS KEY FAMILIES (REGIONAL HOT TIER)</text>
+                  <text x="544" y="1038" fill="#94a3b8">(a) Flink rolling features + Lua 10s-5m velocity</text>
+                  <text x="544" y="1054" fill="#94a3b8">(b) Hard user/bank limits (no eviction)</text>
+                  <text x="544" y="1070" fill="#94a3b8">(c) Gray-zone PROCESSING + Soft Decline (5m TTL)</text>
+                  <text x="544" y="1086" fill="#94a3b8">(d) Recent traveler history (1-7d TTL)</text>
+
+                  <rect x="896" y="1002" width="320" height="96" rx="8" fill="#0f172a" stroke="#3b82f6" stroke-opacity="0.35" stroke-width="1" />
+                  <text x="908" y="1020" fill="#93c5fd" font-weight="700">ZERO-PII TABLES (KEYED BY account_token)</text>
+                  <text x="908" y="1038" fill="#94a3b8">• EntityProfile: Global ~1KB/user (5-10ms fallback)</text>
+                  <text x="908" y="1054" fill="#94a3b8">• CardTokenIndex: HMAC(PAN, K_v2) → account_token</text>
+                  <text x="908" y="1070" fill="#94a3b8">• TransactionLog: PASS/FAIL/PROCESSING +</text>
+                  <text x="916" y="1086" fill="#94a3b8">pre-swipe feature snapshot + LLM citations</text>
+
+                  <rect x="1270" y="1002" width="290" height="96" rx="8" fill="#0f172a" stroke="#a855f7" stroke-opacity="0.35" stroke-width="1" />
+                  <text x="1282" y="1020" fill="#d8b4fe" font-weight="700">NIGHTLY ANTI-SKEW MLOPS LOOP</text>
+                  <text x="1282" y="1038" fill="#94a3b8">• Trains on PASS + FAIL labeled outcomes</text>
+                  <text x="1282" y="1054" fill="#94a3b8">• Uses exact pre-swipe feature snapshots</text>
+                  <text x="1282" y="1070" fill="#94a3b8">  (zero data leakage / training-serving skew)</text>
+                  <text x="1282" y="1086" fill="#94a3b8">• Shadow/canary ML-2 gate before ML-1 swap</text>
+
+                  <rect x="1614" y="1002" width="300" height="96" rx="8" fill="#0f172a" stroke="#34d399" stroke-opacity="0.35" stroke-width="1" />
+                  <text x="1626" y="1020" fill="#6ee7b7" font-weight="700">STRICT PASS-ONLY EMBEDDING GATE</text>
+                  <text x="1626" y="1038" fill="#94a3b8">• Path A: Async PASS sync from DynamoDB</text>
+                  <text x="1626" y="1054" fill="#94a3b8">• Path B: Real-time PASS writeback from Agent</text>
+                  <text x="1626" y="1070" fill="#94a3b8">• FAIL strictly excluded (never pollutes</text>
+                  <text x="1626" y="1086" fill="#94a3b8">  trusted behavioral baselines)</text>
+
+                  <rect x="1968" y="1002" width="336" height="96" rx="8" fill="#0f172a" stroke="#a855f7" stroke-opacity="0.38" stroke-width="1" />
+                  <text x="1980" y="1020" fill="#c4b5fd" font-weight="700">HYBRID METADATA + HNSW INDEX (&lt;1ms)</text>
+                  <text x="1980" y="1038" fill="#94a3b8">• S1/S2: Exact tenant filter (account_token == X)</text>
+                  <text x="1980" y="1054" fill="#94a3b8">  → brute-force exact cosine over ~500-3k records</text>
+                  <text x="1980" y="1070" fill="#94a3b8">• S3: Global HNSW ANN graph over millions of</text>
+                  <text x="1980" y="1086" fill="#94a3b8">  fraud playbooks &amp; prior audit patterns</text>
+                </g>
+              </g>
+
+              <!-- Dynamic SVG Layers -->
+              <g id="edgesLayer"></g>
+              <g id="pulsesLayer" pointer-events="none"></g>
+              <g id="nodesLayer"></g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Bottom Legend Bar -->
+        <footer class="legend-bar">
+          <div class="legend-cluster">
+            <span style="font-family:var(--font-mono); font-size:0.65rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Legend</span>
+            <span class="legend-item"><span class="swatch" style="border-color:#38bdf8;"></span>Sync Fast Path (&lt;500ms)</span>
+            <span class="legend-item"><span class="swatch dashed" style="border-color:#f59e0b;"></span>HSM / Sovereign Vault</span>
+            <span class="legend-item"><span class="swatch dashed" style="border-color:#10b981;"></span>Async Flink &amp; MLOps</span>
+            <span class="legend-item"><span class="swatch" style="border-color:#a855f7;"></span>Agentic RAG (10-15s)</span>
+            <span class="legend-item"><span class="swatch dashed" style="border-color:#ec4899;"></span>Bounded Retry (≤2)</span>
+            <span class="legend-item"><span class="swatch dashed" style="border-color:#34d399;"></span>PASS-Only Vector Sync</span>
+            <span class="legend-item"><span class="swatch dashed" style="border-color:#fb923c;"></span>Roaming Alert &amp; 2FA</span>
+          </div>
+          <span style="font-family:var(--font-mono); font-size:0.67rem; color:var(--text-muted);">
+            Drag: Pan · Wheel: Zoom · Click Node/Edge: Deep Inspector
+          </span>
+        </footer>
+      </main>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT-SIDE COLLAPSIBLE INSPECTOR DRAWER                             -->
+      <!-- =================================================================== -->
+      <aside class="inspector-drawer" id="inspectorDrawer" aria-label="Component & Edge Inspector">
+        <div class="insp-head">
+          <div class="insp-head-left">
+            <div class="insp-icon-box" id="inspIconBox"></div>
+            <div style="min-width:0;">
+              <h2 class="insp-title" id="inspTitle">End-to-End Blueprint Inspector</h2>
+              <p class="insp-sub" id="inspSub">Click any of the 24 nodes or 39 edges</p>
+            </div>
+          </div>
+          <button type="button" class="icon-btn" id="btnResetInsp" title="Return to Blueprint Overview" aria-label="Reset Inspector">↺</button>
+        </div>
+        <div class="insp-body" id="inspBody"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW ARCHIFY JSON MODAL                                               -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop" id="jsonModal" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span style="font-family:var(--font-mono); color:#f59e0b;">{ }</span>
+          <span id="jsonModalTitle">Archify JSON Specification (Phase 1 + Phase 2 Unified)</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="btn btn-emerald" id="btnCopyJson">Copy JSON</button>
+          <button type="button" class="btn btn-amber" id="btnDownloadJson">Download .json</button>
+          <button type="button" class="icon-btn" id="btnCloseJson" aria-label="Close JSON Modal">✕</button>
+        </div>
+      </div>
+      <div class="modal-subbar">
+        <span><code>schema_version: 1</code> · 4 Regions · 24 Nodes · 39 Edges · Archify Compatible</span>
+        <span class="toast-copy" id="copyToast">Copied to clipboard!</span>
+      </div>
+      <div class="modal-content">
+        <pre class="json-code" id="jsonCode"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden textarea for reliable iFrame clipboard copy -->
+  <textarea id="clipHelper" style="position:fixed; top:-9999px; left:-9999px; opacity:0;" aria-hidden="true"></textarea>
+
+  <script>
+    /* =========================================================================
+       CUSTOM INLINE SVG ICONS FOR ALL 24 COMPONENTS + OVERVIEW / EDGE
+       ========================================================================= */
+    const ICONS = {
+      // 1. Credit card / NFC
+      "client-pos": `
+        <rect x="2.5" y="6.5" width="13.5" height="10.5" rx="2" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+        <line x1="2.5" y1="10.2" x2="16" y2="10.2" stroke="#fbbf24" stroke-width="1.4"/>
+        <rect x="4.8" y="12.8" width="3.5" height="2" rx="0.5" fill="#34d399"/>
+        <path d="M18.3 9.2a3.6 3.6 0 0 1 0 5.2" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M20.6 7a6.5 6.5 0 0 1 0 9.6" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/>
+      `,
+      // 2. Ingress funnel
+      "event-collector": `
+        <path d="M3.5 5h17l-6.3 7.2v5.8l-4.4 1.8v-7.6L3.5 5z" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M8.2 7.8h7.6" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+      `,
+      // 3. Shield + key (HSM)
+      "anonymizer": `
+        <path d="M12 2.4L4.4 5.5v5.8c0 4.6 3.3 8 7.6 10 4.3-2 7.6-5.4 7.6-10V5.5L12 2.4z" fill="#271b0d" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="9.6" cy="11.6" r="2.2" fill="none" stroke="#fde68a" stroke-width="1.5"/>
+        <path d="M11.8 11.6h4.7M14.8 11.6v1.9M16.5 11.6v1.4" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>
+      `,
+      // 4. Vault cylinder
+      "pii-vault": `
+        <ellipse cx="10.4" cy="5.8" rx="6.2" ry="2.4" fill="#2a1618" stroke="#f59e0b" stroke-width="1.5"/>
+        <path d="M4.2 5.8v10.2c0 1.4 2.8 2.4 6.2 2.4 1.1 0 2-.1 2.9-.3M16.6 5.8v4.6" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+        <rect x="13.6" y="13" width="7" height="5.8" rx="1.3" fill="#1e293b" stroke="#fbbf24" stroke-width="1.4"/>
+        <path d="M15.3 13v-1.6a1.8 1.8 0 0 1 3.6 0V13" fill="none" stroke="#fbbf24" stroke-width="1.4"/>
+        <circle cx="17.1" cy="15.8" r="0.9" fill="#fde68a"/>
+      `,
+      // 5. Bell + queue
+      "in-country-notif": `
+        <path d="M9.8 4.2a4.2 4.2 0 0 1 4.2 4.2v3.2l1.4 2H4.2l1.4-2V8.4a4.2 4.2 0 0 1 4.2-4.2z" fill="#2b1912" stroke="#fb923c" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M8.2 14a1.6 1.6 0 0 0 3.2 0" fill="none" stroke="#fb923c" stroke-width="1.5"/>
+        <line x1="16.8" y1="7" x2="21.2" y2="7" stroke="#fcd34d" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="16.8" y1="10.5" x2="21.2" y2="10.5" stroke="#fcd34d" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="16.8" y1="14" x2="20" y2="14" stroke="#fcd34d" stroke-width="1.6" stroke-linecap="round"/>
+      `,
+      // 6. Gateway
+      "global-api-gw": `
+        <circle cx="11.5" cy="11.5" r="7.4" fill="#0f2336" stroke="#38bdf8" stroke-width="1.5"/>
+        <path d="M4.2 11.5h14.6M11.5 4.1c2.4 2.4 2.4 12.4 0 14.8M11.5 4.1c-2.4 2.4-2.4 12.4 0 14.8" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.85"/>
+        <rect x="14.2" y="14.2" width="6.2" height="5.2" rx="1.2" fill="#0b1120" stroke="#7dd3fc" stroke-width="1.3"/>
+        <path d="M15.7 14.2v-1.3a1.6 1.6 0 0 1 3.2 0v1.3" fill="none" stroke="#7dd3fc" stroke-width="1.3"/>
+      `,
+      // 7. Git-branch / router
+      "decision-router": `
+        <circle cx="5.2" cy="12" r="2.2" fill="#0f2336" stroke="#38bdf8" stroke-width="1.5"/>
+        <path d="M7.4 12h3.8l3.6-5.6h4.2M11.2 12h7.8M11.2 12l3.6 5.6h4.2" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M17.2 4.7L19.4 6.4l-2.2 1.7" fill="none" stroke="#34d399" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M17.2 10.3L19.4 12l-2.2 1.7" fill="none" stroke="#fb923c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M17.2 15.9L19.4 17.6l-2.2 1.7" fill="none" stroke="#a855f7" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      `,
+      // 8. Neural net / ONNX
+      "ml-classifier": `
+        <line x1="6" y1="6.2" x2="12" y2="9" stroke="#38bdf8" stroke-width="1.2" opacity="0.85"/>
+        <line x1="6" y1="12" x2="12" y2="9" stroke="#38bdf8" stroke-width="1.2" opacity="0.85"/>
+        <line x1="6" y1="12" x2="12" y2="15" stroke="#38bdf8" stroke-width="1.2" opacity="0.85"/>
+        <line x1="6" y1="17.8" x2="12" y2="15" stroke="#38bdf8" stroke-width="1.2" opacity="0.85"/>
+        <line x1="12" y1="9" x2="18.2" y2="12" stroke="#7dd3fc" stroke-width="1.4"/>
+        <line x1="12" y1="15" x2="18.2" y2="12" stroke="#7dd3fc" stroke-width="1.4"/>
+        <circle cx="5.6" cy="6.2" r="1.8" fill="#0f2336" stroke="#38bdf8" stroke-width="1.4"/>
+        <circle cx="5.6" cy="12" r="1.8" fill="#0f2336" stroke="#38bdf8" stroke-width="1.4"/>
+        <circle cx="5.6" cy="17.8" r="1.8" fill="#0f2336" stroke="#38bdf8" stroke-width="1.4"/>
+        <circle cx="12" cy="9" r="1.9" fill="#0f2336" stroke="#7dd3fc" stroke-width="1.4"/>
+        <circle cx="12" cy="15" r="1.9" fill="#0f2336" stroke="#7dd3fc" stroke-width="1.4"/>
+        <circle cx="18.4" cy="12" r="2.2" fill="#34d399"/>
+      `,
+      // 9. Kafka hub-and-ring SVG
+      "kafka-cluster": `
+        <line x1="9.4" y1="6.8" x2="9.4" y2="17.2" stroke="#e2e8f0" stroke-width="1.7"/>
+        <line x1="11.6" y1="10.4" x2="15.5" y2="8" stroke="#38bdf8" stroke-width="1.7"/>
+        <line x1="11.6" y1="13.6" x2="15.5" y2="16" stroke="#38bdf8" stroke-width="1.7"/>
+        <circle cx="9.4" cy="12" r="2.7" fill="#0f172a" stroke="#f8fafc" stroke-width="1.8"/>
+        <circle cx="9.4" cy="4.7" r="2.1" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>
+        <circle cx="9.4" cy="19.3" r="2.1" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>
+        <circle cx="17.3" cy="6.9" r="2.1" fill="#0f172a" stroke="#f8fafc" stroke-width="1.6"/>
+        <circle cx="17.3" cy="17.1" r="2.1" fill="#0f172a" stroke="#f8fafc" stroke-width="1.6"/>
+      `,
+      // 10. Flink squirrel / stream wave SVG
+      "apache-flink": `
+        <path d="M16 5.2c-2.7-1.4-6.4-.2-7.8 2.6-1.3 2.5-.6 5.6 1.2 7.5 1.7 1.8 4.4 2.6 6.8 1.8 1.5-.5 2.4-1.8 2.1-3.1-.3-1.4-1.8-2.1-3.2-1.8-1.4.3-2.4 1.6-3.7 1.3-1.2-.3-1.6-1.8-1-3 .7-1.4 2.4-2 4-1.6 1.5.4 3 .2 3.6-1 .5-1-.5-2-2-2.7z" fill="#ec4899" fill-opacity="0.22" stroke="#f472b6" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M5.2 16.8c2.4 2.2 6.9 2.7 11 1" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="14.6" cy="7.6" r="1" fill="#fb923c"/>
+      `,
+      // 11. EventBridge bus
+      "global-event-bus": `
+        <circle cx="12" cy="12" r="3" fill="#2c1910" stroke="#fb923c" stroke-width="1.6"/>
+        <circle cx="5" cy="6.2" r="2" fill="#1e293b" stroke="#fdba74" stroke-width="1.4"/>
+        <circle cx="19" cy="6.2" r="2" fill="#1e293b" stroke="#fdba74" stroke-width="1.4"/>
+        <circle cx="5" cy="17.8" r="2" fill="#1e293b" stroke="#fdba74" stroke-width="1.4"/>
+        <circle cx="19" cy="17.8" r="2" fill="#1e293b" stroke="#fdba74" stroke-width="1.4"/>
+        <path d="M6.7 7.6L9.6 10.1M17.3 7.6L14.4 10.1M6.7 16.4L9.6 13.9M17.3 16.4L14.4 13.9" stroke="#fb923c" stroke-width="1.4"/>
+      `,
+      // 12. Redis stacked cubes SVG
+      "redis-cluster": `
+        <polygon points="12,14.5 20,17.3 12,20.2 4,17.3" fill="#991b1b" stroke="#f87171" stroke-width="1.1" stroke-linejoin="round"/>
+        <polygon points="12,10.6 20,13.4 12,16.3 4,13.4" fill="#b91c1c" stroke="#f87171" stroke-width="1.1" stroke-linejoin="round"/>
+        <polygon points="12,6.6 20,9.4 12,12.3 4,9.4" fill="#ef4444" stroke="#fca5a5" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="9.2" cy="9.4" r="1.05" fill="#ffffff"/>
+        <rect x="13.2" y="8.4" width="2.2" height="1.9" rx="0.4" fill="#ffffff"/>
+        <polygon points="12,7.4 12.4,8.3 13.4,8.4 12.6,9 12.8,10 12,9.5 11.2,10 11.4,9 10.6,8.4 11.6,8.3" fill="#fef08a"/>
+      `,
+      // 13. DynamoDB cylinder + bolt SVG
+      "dynamodb": `
+        <ellipse cx="10.4" cy="5.8" rx="6.1" ry="2.4" fill="#172554" stroke="#60a5fa" stroke-width="1.5"/>
+        <path d="M4.3 5.8v11.4c0 1.3 2.7 2.4 6.1 2.4 1.3 0 2.5-.2 3.5-.5" fill="none" stroke="#60a5fa" stroke-width="1.5"/>
+        <path d="M4.3 11.4c0 1.2 2.4 2.2 5.3 2.4" fill="none" stroke="#60a5fa" stroke-width="1.3" opacity="0.8"/>
+        <path d="M16.5 5.8v4.2" stroke="#60a5fa" stroke-width="1.5"/>
+        <path d="M17.2 9.4l-3.5 5.6h2.9l-1.4 5.2 4.8-6.8h-3l1.6-4z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.65" stroke-linejoin="round"/>
+      `,
+      // 14. Refresh / gear
+      "batch-retrainer": `
+        <path d="M18.4 9.1A6.8 6.8 0 0 0 6.1 7.4M5.6 14.9a6.8 6.8 0 0 0 12.3 1.7" fill="none" stroke="#c084fc" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M18.8 5.9v3.4h-3.4M5.2 18.1v-3.4h3.4" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="12" r="2.4" fill="#1e1b4b" stroke="#e9d5ff" stroke-width="1.5"/>
+      `,
+      // 15. Matrix / vector
+      "embedding-encoder": `
+        <path d="M6 4.5H4.2v15H6M18 4.5h1.8v15H18" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="8.8" cy="8.5" r="1.3" fill="#38bdf8"/>
+        <circle cx="12" cy="8.5" r="1.3" fill="#34d399"/>
+        <circle cx="15.2" cy="8.5" r="1.3" fill="#a855f7"/>
+        <circle cx="8.8" cy="12" r="1.3" fill="#34d399"/>
+        <circle cx="12" cy="12" r="1.3" fill="#f59e0b"/>
+        <circle cx="15.2" cy="12" r="1.3" fill="#38bdf8"/>
+        <circle cx="8.8" cy="15.5" r="1.3" fill="#a855f7"/>
+        <circle cx="12" cy="15.5" r="1.3" fill="#38bdf8"/>
+        <circle cx="15.2" cy="15.5" r="1.3" fill="#34d399"/>
+      `,
+      // 16. HNSW graph cylinder SVG
+      "vector-db": `
+        <ellipse cx="12" cy="5.8" rx="6.8" ry="2.4" fill="#231938" stroke="#a855f7" stroke-width="1.4"/>
+        <path d="M5.2 5.8v12.2c0 1.4 3 2.5 6.8 2.5s6.8-1.1 6.8-2.5V5.8" fill="#16112b" fill-opacity="0.78" stroke="#a855f7" stroke-width="1.4"/>
+        <line x1="8.8" y1="11.2" x2="15.2" y2="11.2" stroke="#c4b5fd" stroke-width="1.2"/>
+        <line x1="8.8" y1="11.2" x2="12" y2="16.2" stroke="#c4b5fd" stroke-width="1.2"/>
+        <line x1="15.2" y1="11.2" x2="12" y2="16.2" stroke="#c4b5fd" stroke-width="1.2"/>
+        <circle cx="8.8" cy="11.2" r="1.5" fill="#e9d5ff"/>
+        <circle cx="15.2" cy="11.2" r="1.5" fill="#c084fc"/>
+        <circle cx="12" cy="16.2" r="1.5" fill="#38bdf8"/>
+      `,
+      // 17. Play / orchestrator
+      "tx-handler": `
+        <circle cx="12" cy="12" r="8" fill="#1e1535" stroke="#a855f7" stroke-width="1.5"/>
+        <polygon points="10,8.2 16.5,12 10,15.8" fill="#d8b4fe"/>
+      `,
+      // 18. Split / magnifying glass
+      "intent-subquery": `
+        <circle cx="9.2" cy="10.2" r="4.6" fill="#152038" stroke="#38bdf8" stroke-width="1.5"/>
+        <line x1="12.6" y1="13.6" x2="15.4" y2="16.4" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M15.8 7h4.2M15.8 10.5h4.2M16.8 14h3.2" stroke="#c084fc" stroke-width="1.5" stroke-linecap="round"/>
+      `,
+      // 19. Database search
+      "retriever-service": `
+        <ellipse cx="9.5" cy="6.2" rx="5.2" ry="2.1" fill="#17253b" stroke="#38bdf8" stroke-width="1.4"/>
+        <path d="M4.3 6.2v9.6c0 1.2 2.3 2.1 5.2 2.1" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
+        <path d="M14.7 6.2v3.6" stroke="#38bdf8" stroke-width="1.4"/>
+        <circle cx="15.4" cy="14.4" r="3.4" fill="#1e1535" stroke="#c084fc" stroke-width="1.5"/>
+        <line x1="18" y1="17" x2="20.6" y2="19.6" stroke="#c084fc" stroke-width="1.9" stroke-linecap="round"/>
+      `,
+      // 20. Sort / filter
+      "re-ranker": `
+        <path d="M3.8 5.2h16.4l-5.8 6.4v5.8l-4.8 1.8v-7.6L3.8 5.2z" fill="#142338" stroke="#38bdf8" stroke-width="1.45" stroke-linejoin="round"/>
+        <line x1="7.6" y1="8.1" x2="16.4" y2="8.1" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="9.6" y1="10.6" x2="14.4" y2="10.6" stroke="#34d399" stroke-width="1.5" stroke-linecap="round"/>
+      `,
+      // 21. Sparkle / brain + shield
+      "llm-service": `
+        <path d="M10.5 3.6l1.8 4.8 4.8 1.8-4.8 1.8-1.8 4.8-1.8-4.8-4.8-1.8 4.8-1.8 1.8-4.8z" fill="#a855f7" fill-opacity="0.25" stroke="#d8b4fe" stroke-width="1.45" stroke-linejoin="round"/>
+        <path d="M17.5 11.8l3.5 1.4v2.6c0 2.2-1.5 3.8-3.5 4.8-2-1-3.5-2.6-3.5-4.8v-2.6l3.5-1.4z" fill="#13251e" stroke="#34d399" stroke-width="1.35" stroke-linejoin="round"/>
+      `,
+      // 22. Checklist / critic
+      "self-eval-agent": `
+        <rect x="4.5" y="3.8" width="15" height="16.4" rx="2.5" fill="#271324" stroke="#ec4899" stroke-width="1.5"/>
+        <path d="M8 9.2l1.6 1.6 3-3.2" fill="none" stroke="#f472b6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="14" y1="9.4" x2="16.5" y2="9.4" stroke="#f9a8d4" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M8 14.6l1.6 1.6 3-3.2" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="14" y1="14.8" x2="16.5" y2="14.8" stroke="#f9a8d4" stroke-width="1.4" stroke-linecap="round"/>
+      `,
+      // 23. Gavel / lock (deterministic rules)
+      "rule-enforcement": `
+        <path d="M12 2.6L4.8 5.6v5.5c0 4.5 3.1 7.9 7.2 9.9 4.1-2 7.2-5.4 7.2-9.9V5.6L12 2.6z" fill="#0d261e" stroke="#10b981" stroke-width="1.5" stroke-linejoin="round"/>
+        <rect x="9.2" y="11" width="5.6" height="4.8" rx="1" fill="#1e293b" stroke="#6ee7b7" stroke-width="1.3"/>
+        <path d="M10.4 11V9.6a1.6 1.6 0 0 1 3.2 0V11" fill="none" stroke="#6ee7b7" stroke-width="1.3"/>
+      `,
+      // 24. Document / send
+      "reporting-agent": `
+        <rect x="4.5" y="4" width="11.5" height="15.8" rx="2" fill="#0d261e" stroke="#10b981" stroke-width="1.5"/>
+        <line x1="7.5" y1="8.6" x2="13" y2="8.6" stroke="#6ee7b7" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="7.5" y1="12" x2="12.5" y2="12" stroke="#6ee7b7" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M13.8 15.5l6.8-2.6-2.8 6.8-1.4-2.8-2.6-1.4z" fill="#34d399" stroke="#0b1120" stroke-width="0.8" stroke-linejoin="round"/>
+      `,
+      // Overview & Edge Icons
+      "overview": `
+        <rect x="3.5" y="4" width="7" height="7" rx="1.6" fill="#271b0d" stroke="#f59e0b" stroke-width="1.4"/>
+        <rect x="13.5" y="4" width="7" height="7" rx="1.6" fill="#0f2336" stroke="#38bdf8" stroke-width="1.4"/>
+        <rect x="3.5" y="13.5" width="7" height="6.5" rx="1.6" fill="#0d261e" stroke="#10b981" stroke-width="1.4"/>
+        <rect x="13.5" y="13.5" width="7" height="6.5" rx="1.6" fill="#1e1535" stroke="#a855f7" stroke-width="1.4"/>
+      `,
+      "edge": `
+        <circle cx="5.5" cy="12" r="2.5" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/>
+        <circle cx="18.5" cy="12" r="2.5" fill="#111827" stroke="#a855f7" stroke-width="1.6"/>
+        <path d="M8 12h7.4M13.2 9.2L16 12l-2.8 2.8" fill="none" stroke="#f1f5f9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      `
+    };
+
+    /* =========================================================================
+       24 COMPONENTS ACROSS 4 REGIONS (VIEWBOX 2360 x 1150)
+       ========================================================================= */
+    const NODES = [
+      // ===================== REGION 1: SOVEREIGN IN-COUNTRY =====================
+      {
+        id: "client-pos",
+        name: "Client / POS / Wallet",
+        subtitle: "Physical Card OR Wallet Token",
+        region: "Region 1 — Sovereign In-Country Boundary",
+        accent: "#f59e0b",
+        mode: "External Payment Edge",
+        sla: "E2E < 500ms (99%+)",
+        x: 56, y: 142, w: 180, h: 96,
+        lenses: ["sync", "cross-border", "roaming-alert"],
+        summary: "Originates physical EMV card dips/swipes (raw PAN) OR mobile digital wallet taps (Apple Pay / Google Pay / Visa Network Tokens). Receives instant auth verdicts and out-of-band Push/SMS/2FA prompts even while roaming abroad.",
+        schema: `// Wallet Tap (Zero Raw PAN)\n{ "network_token": "in_tok_u123", "cryptogram": "9A7F...", "amount": 12000, "currency": "JPY" }\n\n// Physical Card Dip (Transient Raw PAN)\n{ "raw_pan": "4111-XXXX-1234", "emv_chip": true, "amount": 145000, "currency": "INR" }`,
+        rationale: "Supporting both pre-provisioned network tokens and physical cards ensures modern digital wallets never expose a raw PAN across borders, while legacy plastic cards still work seamlessly via HSM hashing."
+      },
+      {
+        id: "event-collector",
+        name: "Event Collector",
+        subtitle: "Regional Edge HTTP/gRPC Ingress",
+        region: "Region 1 — Sovereign In-Country Boundary",
+        accent: "#f59e0b",
+        mode: "Sync Edge Ingress",
+        sla: "5-10ms + 400ms SLA cap",
+        x: 268, y: 142, w: 180, h: 96,
+        lenses: ["sync", "cross-border", "roaming-alert"],
+        summary: "Regional in-country ingress terminating TLS 1.3, collecting swipe amount, geo coordinates, device fingerprint, and merchant metadata, and enforcing a strict timeout SLA so terminals never hang.",
+        schema: `{\n  "tx_id": "tx_9941", "merchant_id": "m_shibuya_88",\n  "lat": 35.6762, "lon": 139.6503,\n  "device_fp": "fp_98a1", "auth_method": "EMV_CHIP"\n}`,
+        rationale: "Terminates external traffic strictly inside national borders and routes 100% of requests through Anonymizer Unit — never bypassing directly to Global API Gateway."
+      },
+      {
+        id: "anonymizer",
+        name: "Anonymizer Unit (HSM)",
+        subtitle: "Stateless HMAC-SHA256 in RAM",
+        region: "Region 1 — Sovereign In-Country Boundary",
+        accent: "#f59e0b",
+        mode: "Stateless HSM Hot Path",
+        sla: "< 1ms RAM Crypto",
+        x: 268, y: 366, w: 180, h: 96,
+        lenses: ["sync", "cross-border", "roaming-alert"],
+        summary: "Stateless hot-path tokenizer inside tamper-proof FIPS HSM hardware. Wallet tokens pass straight through; raw physical PANs are hashed in volatile RAM via HMAC-SHA256(PAN, K_v2) and wiped immediately — zero database writes on live swipes.",
+        schema: `card_token = HMAC-SHA256(PAN, K_v2) // Sealed in HSM RAM\n\n// Live repeat swipe: 0 vault writes\n// Dashed vault link used ONLY for:\n// 1) 1st-time enrollment/guest reg\n// 2) Resolving incoming SMS "YES" phone -> token`,
+        rationale: "Eliminates blocking DB writes on the <500ms checkout path AND enables deterministic cross-border matching: Tokyo's HSM produces the exact same card_token as Mumbai's HSM without storing Indian PII in Japan."
+      },
+      {
+        id: "pii-vault",
+        name: "PII HV Vault",
+        subtitle: "In-Country Encrypted KV Map",
+        region: "Region 1 — Sovereign In-Country Boundary",
+        accent: "#f59e0b",
+        mode: "Sovereign Encrypted KV",
+        sla: "2-5ms Local Read",
+        x: 56, y: 366, w: 180, h: 96,
+        lenses: ["cross-border", "roaming-alert"],
+        summary: "Hardened in-country encrypted High-Value Vault mapping immutable account_token <-> {PAN, Name, Phone, DeviceToken}. Written once at onboarding / 1st-time reg; read-only by In-Country Notif. Powers in-country K1->K2 emergency backfill if an HMAC key ever leaks.",
+        schema: `{\n  "account_token": "acct_84f2c9",\n  "pan_enc": "KMS_CIPHERTEXT",\n  "name": "Arun K.",\n  "phone": "+91-98XXX-XXXXX",\n  "push_token": "apns_device_xyz"\n}`,
+        rationale: "Strictly satisfies GDPR, India DPDP, and RBI Data Localization rules. Raw identity never crosses national borders, yet emergency K1->K2 key rotation can re-hash PANs purely in-country and update only global pointers."
+      },
+      {
+        id: "in-country-notif",
+        name: "In-Country Notif (SQS+DLQ)",
+        subtitle: "De-Tokenize & Global Push/SMS",
+        region: "Region 1 — Sovereign In-Country Boundary",
+        accent: "#fb923c",
+        mode: "Async Queue + DLQ",
+        sla: "200-800ms Out-of-Band",
+        x: 56, y: 588, w: 180, h: 96,
+        lenses: ["cross-border", "roaming-alert"],
+        summary: "Consumes tokenized alerts routed by home_region from Global Event Bus, performs a local read-only lookup in PII HV Vault for phone/device contact, and fires Push/SMS/2FA globally (reaches users roaming in Japan).",
+        schema: `// Inbound from Global Event Bus (Zero PII)\n{ "account_token": "acct_84f2c9", "home_region": "IN", "merchant": "Shibuya Store", "amount_jpy": 80000 }\n\n// Resolved locally -> APNs/FCM/SMS Roaming`,
+        rationale: "Decouples alert delivery from foreign regions: Tokyo never needs an Indian traveler's phone number to trigger an instant 2FA confirmation on their phone in Shibuya."
+      },
+
+      // ===================== REGION 2: GLOBAL REAL-TIME CORE =====================
+      {
+        id: "global-api-gw",
+        name: "Global API Gateway",
+        subtitle: "mTLS gRPC + CardTokenIndex",
+        region: "Region 2 — Global Real-Time Core",
+        accent: "#38bdf8",
+        mode: "Sync mTLS gRPC Bridge",
+        sla: "5-15ms Routing",
+        x: 548, y: 366, w: 196, h: 96,
+        lenses: ["sync", "cross-border"],
+        summary: "Sole synchronous mTLS gRPC bridge with regional Anonymizer Units. Resolves card_token -> immutable random UUID account_token via cached CardTokenIndex to isolate HMAC key-leak blast radius, then calls Decision Router directly.",
+        schema: `// Cached CardTokenIndex lookup\ncard_token (v2:hmac_9f8a) -> {\n  "account_token": "acct_84f2c9",\n  "home_region": "IN"\n}`,
+        rationale: "Separating card_token from random immutable account_token ensures that card replacements or emergency K1->K2 key rotations never require rewriting billions of historical DynamoDB, Redis, Flink, or Vector DB records."
+      },
+      {
+        id: "decision-router",
+        name: "Decision Router",
+        subtitle: "1ms Rules → ML → Route",
+        region: "Region 2 — Global Real-Time Core",
+        accent: "#38bdf8",
+        mode: "Stateless Sync Orchestrator",
+        sla: "2-5ms Policy + ML RPC",
+        x: 786, y: 142, w: 210, h: 96,
+        lenses: ["sync", "async-mlops", "agentic-rag", "roaming-alert"],
+        summary: "Stateless orchestrator. Step 1: Runs 1ms Early Hard Rules & inline Redis Lua micro-velocity (10s-5m bursts, frozen cards, spend caps, 5m Soft Decline whitelist) BEFORE ML/LLM. Step 2: Queries ML Classifier. Step 3: Routes >80 PASS, <50 FAIL, 50-80 Gray Zone -> Agentic RAG.",
+        schema: `// Async Kafka Event + Pre-Swipe Snapshot\n{\n  "tx_id": "tx_9941", "account_token": "acct_84f2c9",\n  "ml_score": 62, "verdict": "GRAY_ZONE",\n  "pre_swipe_features": { "tx_1h": 1, "avg_30d": 2500 }\n}`,
+        rationale: "Running hard static rules before ML/LLM eliminates wasted inference on obvious cap/freeze violations, while attaching the exact pre-swipe feature vector to Kafka eliminates training-serving skew."
+      },
+      {
+        id: "ml-classifier",
+        name: "ML Classifier (ONNX)",
+        subtitle: "Stateless XGBoost/LightGBM",
+        region: "Region 2 — Global Real-Time Core",
+        accent: "#38bdf8",
+        mode: "Stateless Sync RPC",
+        sla: "15-25ms P99 Inference",
+        x: 1030, y: 142, w: 196, h: 96,
+        lenses: ["sync", "cross-border", "async-mlops"],
+        summary: "Stateless sync RPC serving ONNX XGBoost/LightGBM models, decoupled from Flink. Reads Redis hot features (with 5-10ms local DynamoDB EntityProfile fallback on first-time traveler cache miss). Evaluates plausible vs impossible travel speed and EMV cryptogram.",
+        schema: `// Live Feature Scoring Input\n{\n  "distance_km": 6440, "elapsed_hrs": 14.0,\n  "implied_kmh": 460, "travel_likely": true,\n  "emv_chip": true, "amount_ratio": 3.2\n}\n// Output: confidence_score = 62 (0-100)`,
+        rationale: "Decoupling ML inference from Flink means Flink checkpoint pauses or crashes never freeze live checkouts, and shadow/canary ML-2 rollouts scale cleanly on stateless pods."
+      },
+      {
+        id: "kafka-cluster",
+        name: "Kafka Cluster",
+        subtitle: "Partitioned by account_token",
+        region: "Region 2 — Global Real-Time Core",
+        accent: "#10b981",
+        mode: "Async Event Backbone",
+        sla: "0ms Sync Blocking",
+        x: 786, y: 366, w: 210, h: 96,
+        lenses: ["async-mlops"],
+        summary: "Durable asynchronous event backbone partitioned strictly by immutable account_token so every event for an account lands on the exact same Flink worker node without state reloading or network shuffling.",
+        schema: `Topic: payments.decided.v1\nPartition Key: account_token ("acct_84f2c9")\nPayload: tx metadata + verdict + pre_swipe_features`,
+        rationale: "Absorbs Black Friday traffic spikes completely off the live checkout path and guarantees ordered per-account delivery to stateful Flink workers."
+      },
+      {
+        id: "apache-flink",
+        name: "Apache Flink",
+        subtitle: "1h-30d Windows & Ring CEP",
+        region: "Region 2 — Global Real-Time Core",
+        accent: "#10b981",
+        mode: "Async Stateful Streaming",
+        sla: "100-300ms Async Lag",
+        x: 786, y: 588, w: 210, h: 96,
+        lenses: ["async-mlops", "cross-border"],
+        summary: "Async stateful stream processor off the checkout hot path. Computes 1h-30d sliding windows, detects travel_likely breadcrumbs (airlines/airports/hotels) & merchant velocity rings, updates Redis features, and acts as the sole initial micro-batched writer to DynamoDB.",
+        schema: `// Updated EntityProfile & Redis Feature Hash\n{\n  "spend_24h": 65200, "avg_ticket_30d": 3400,\n  "last_geo": [13.08, 80.27], "travel_likely": true,\n  "merchant_ring_alert": false\n}`,
+        rationale: "Because Flink is async, micro-batching DynamoDB writes slashes IOPS cost 5-10x without hurting checkout latency — and if Flink restarts, live payments degrade gracefully on Redis cache."
+      },
+      {
+        id: "global-event-bus",
+        name: "Global Event Bus",
+        subtitle: "Routes Alerts by home_region",
+        region: "Region 2 — Global Real-Time Core",
+        accent: "#fb923c",
+        mode: "Multi-Region Pub/Sub",
+        sla: "10-30ms Fan-Out",
+        x: 548, y: 588, w: 196, h: 96,
+        lenses: ["cross-border", "agentic-rag", "roaming-alert"],
+        summary: "EventBridge-style global event router dispatching tokenized soft-decline challenges, optional parallel 2FA prompts, and final Agentic RAG notifications strictly to the In-Country Notif matching home_region (e.g., 'IN').",
+        schema: `Rule: detail.home_region == "IN"\nTarget: SQS/in-country-notif-ap-south-1\nPayload: ZERO PII (account_token + merchant + amount)`,
+        rationale: "Provides a single compliant routing plane so any foreign region (Tokyo, London, NYC) can notify a traveling user strictly through their sovereign home vault."
+      },
+
+      // ===================== REGION 3: GLOBAL STORAGE & ML OPS =====================
+      {
+        id: "redis-cluster",
+        name: "Redis Cluster",
+        subtitle: "Regional Features, Limits & State",
+        region: "Region 3 — Global Storage & ML Ops",
+        accent: "#ef4444",
+        mode: "Regional In-Memory Tier",
+        sla: "1-3ms P99 R/W",
+        x: 532, y: 874, w: 310, h: 110,
+        lenses: ["sync", "async-mlops", "agentic-rag", "roaming-alert"],
+        summary: "Regional hot cache holding 4 key families: (a) Flink rolling features + inline Lua micro-velocity (10s-5m bursts), (b) Hard user/bank spend limits (no eviction), (c) Gray-zone PROCESSING state & Soft Decline whitelist (5m TTL), (d) Recent traveler history (1-7d TTL).",
+        schema: `feat:{acct}       -> Hash (Flink 1h-30d features)\nvel:{acct}:60s    -> Lua INCR (10s-5m burst stop)\ncfg:{acct}        -> Persistent hard limits\nstate:{tx_id}     -> PROCESSING|PASS|FAIL (5m TTL)\nhist:{acct}:7d    -> Recent traveler tx (1-7d TTL)`,
+        rationale: "Kept regional (not expensive global active-active RAM) because first-time travelers lazily hydrate Redis from the local 5-10ms DynamoDB Global Table replica on swipe #1."
+      },
+      {
+        id: "dynamodb",
+        name: "DynamoDB Global Tables",
+        subtitle: "Multi-Master EntityProfile + TxLog",
+        region: "Region 3 — Global Storage & ML Ops",
+        accent: "#3b82f6",
+        mode: "Multi-Master Zero-PII DB",
+        sla: "5-10ms Local Replica",
+        x: 896, y: 874, w: 320, h: 110,
+        lenses: ["sync", "cross-border", "async-mlops", "agentic-rag", "vector-sync"],
+        summary: "Multi-master zero-PII store keyed strictly by immutable account_token. Split into EntityProfile (Global Table ~1KB/user for 5-10ms local traveler fallback + CardTokenIndex) and TransactionLog (durable PASS/FAIL/PROCESSING ledger + pre-swipe feature snapshot + LLM citations).",
+        schema: `// EntityProfile (Global Table — All Users)\nPK: acct_84f2c9 | { home_region:"IN", last_geo, avg_30d, travel_likely }\n\n// TransactionLog (Durable Audit & MLOps)\nPK: acct_84f2c9 SK: ts#tx_9941 | { status, pre_swipe_features, citations }`,
+        rationale: "Replicating tiny 1KB anonymized profiles for all users guarantees first-time travelers never face a cross-ocean DB lookup, while keeping raw logs and full citations durable for compliance and ML retraining."
+      },
+      {
+        id: "batch-retrainer",
+        name: "Batch Retrainer",
+        subtitle: "Nightly ML-2 Training & Rollout",
+        region: "Region 3 — Global Storage & ML Ops",
+        accent: "#a855f7",
+        mode: "Nightly MLOps Pipeline",
+        sla: "Off-Path Batch Job",
+        x: 1270, y: 874, w: 290, h: 110,
+        lenses: ["async-mlops"],
+        summary: "Nightly MLOps job reading labeled PASS + FAIL outcomes (along with exact pre-swipe feature snapshots) from DynamoDB, training candidate XGBoost/LightGBM ONNX model ML-2, and rolling out shadow/canary promotions into ML Classifier.",
+        schema: `Input: DynamoDB S3 Export (PASS + FAIL + pre_swipe_features)\nArtifact: ml_model_v2.onnx\nRollout: Shadow Mode -> Automated Recall Gate -> Canary -> ML-1`,
+        rationale: "Training on the exact pre-swipe feature snapshot logged at decision time prevents data leakage and training-serving skew."
+      },
+      {
+        id: "embedding-encoder",
+        name: "Embedding / Encoder",
+        subtitle: "PASS-Only Vector + Metadata",
+        region: "Region 3 — Global Storage & ML Ops",
+        accent: "#34d399",
+        mode: "Dual-Path PASS-Only Pipeline",
+        sla: "Async Path A + RT Path B",
+        x: 1614, y: 874, w: 300, h: 110,
+        lenses: ["vector-sync"],
+        summary: "Converts strictly PASS-only transactions into dense semantic embeddings + structured scalar metadata (account_token, status, country, timestamp). Fed by Path A (async DynamoDB sync) and Path B (real-time Reporting Agent writeback). Strictly drops FAIL transactions.",
+        schema: `{\n  "id": "tx_9941",\n  "vector": [0.021, -0.843, ... 768 dims],\n  "metadata": { "account_token": "acct_84f2c9", "status": "PASS", "country": "JP", "ts": 1763748000 }\n}`,
+        rationale: "Excluding FAIL transactions guarantees fraudulent attempts never pollute a customer's trusted behavioral baseline in Vector DB (while FAIL records stay in DynamoDB for ML retraining)."
+      },
+      {
+        id: "vector-db",
+        name: "Vector DB (HNSW)",
+        subtitle: "Tenant Filter + Global HNSW ANN",
+        region: "Region 3 — Global Storage & ML Ops",
+        accent: "#a855f7",
+        mode: "Hybrid Metadata + HNSW",
+        sla: "< 1ms Search",
+        x: 1968, y: 874, w: 336, h: 110,
+        lenses: ["agentic-rag", "vector-sync"],
+        summary: "Hybrid vector store supporting exact tenant metadata filtering (account_token == X -> <1ms exact cosine scan over ~500-3,000 user records for S1/S2) AND global HNSW ANN (<1ms over millions of fraud playbooks & past audits for S3).",
+        schema: `// S1/S2 Query: Exact Tenant Partition\nfilter: { account_token: "acct_84f2c9", status: "PASS" }\n\n// S3 Query: Global HNSW ANN\nfilter: { kind: "fraud_playbook_or_audit" } -> Top-K <1ms`,
+        rationale: "Never relies on fuzzy semantic search for user IDs — scalar tenant partitioning guarantees 100% customer isolation with exact recall on S1/S2 while reserving HNSW for massive global S3 search."
+      },
+
+      // ===================== REGION 4: AUTONOMOUS AGENTIC RAG CLUSTER =====================
+      {
+        id: "tx-handler",
+        name: "Transaction Handler",
+        subtitle: "Entry Orchestrator + Pending State",
+        region: "Region 4 — Autonomous Agentic RAG Cluster",
+        accent: "#a855f7",
+        mode: "Orchestrator Agent",
+        sla: "5-15ms Kickoff",
+        x: 1320, y: 186, w: 204, h: 96,
+        lenses: ["agentic-rag", "roaming-alert"],
+        summary: "Entry orchestrator for the <1% gray-zone transactions (ML score 50-80). Immediately writes PROCESSING (5m TTL) to Redis Cluster, optionally triggers parallel 2FA/OTP via Global Event Bus, and kicks off the RAG audit pipeline.",
+        schema: `SETEX state:tx_9941 300 "PROCESSING"\n-> Optional: publish PARALLEL_2FA to Global Event Bus\n-> Forward { tx_payload, ml_score: 62 } to Intent & Sub-Query`,
+        rationale: "Sets an explicit PROCESSING state immediately so the user sees a clear pending UI instead of an anxious hanging spinner during the 10-15s deep audit."
+      },
+      {
+        id: "intent-subquery",
+        name: "Intent & Sub-Query",
+        subtitle: "Decomposes → S1, S2, S3",
+        region: "Region 4 — Autonomous Agentic RAG Cluster",
+        accent: "#a855f7",
+        mode: "Query Decomposition Agent",
+        sla: "150-400ms",
+        x: 1572, y: 186, w: 204, h: 96,
+        lenses: ["agentic-rag"],
+        summary: "Decomposes raw transaction JSON + ML uncertainty into focused investigative sub-queries: S1 (travel breadcrumbs like flights/airports/hotels), S2 (personal spending ceiling), and S3 (global merchant/fraud anomaly patterns).",
+        schema: `S1: "Recent flights, lounges, forex or travel by acct_84f2c9"\nS2: "Past high-value electronics > ₹50k by acct_84f2c9"\nS3: "Global fraud audits matching Sakura Electronics Tokyo"`,
+        rationale: "Embedding one raw JSON blob averages away crucial clues; decomposed sub-queries semantically surface an ANA Airlines booking even when the word 'Tokyo' never appeared on the ticket."
+      },
+      {
+        id: "retriever-service",
+        name: "Retriever Service",
+        subtitle: "Hybrid Vector + Redis → Top-50",
+        region: "Region 4 — Autonomous Agentic RAG Cluster",
+        accent: "#a855f7",
+        mode: "Hybrid Context Retriever",
+        sla: "< 5ms Parallel Fetch",
+        x: 1824, y: 186, w: 204, h: 96,
+        lenses: ["agentic-rag"],
+        summary: "Executes parallel hybrid retrieval: tenant-filtered S1/S2 + global HNSW S3 queries against Vector DB PLUS 1-7d recent history from Redis (covering vector sync lag for fresh travelers), returning Top-50 candidate records.",
+        schema: `Parallel Fetch:\n1) VectorDB S1/S2 (tenant=acct_84f2c9) -> 30 hits\n2) VectorDB S3 (global HNSW)          -> 20 hits\n3) Redis hist:acct_84f2c9:7d          -> fresh 7d tx\n=> Top-50 Candidates`,
+        rationale: "Combines multi-year semantic history from Vector DB with sub-second recent traveler history from Redis so fresh cross-border trips are never blind."
+      },
+      {
+        id: "re-ranker",
+        name: "Re-Ranker",
+        subtitle: "Cross-Encoder: Top-50 → Top-5",
+        region: "Region 4 — Autonomous Agentic RAG Cluster",
+        accent: "#a855f7",
+        mode: "Precision Cross-Encoder",
+        sla: "50-150ms",
+        x: 2076, y: 186, w: 204, h: 96,
+        lenses: ["agentic-rag"],
+        summary: "Runs high-precision cross-encoder scoring over the Top-50 approximate candidates and trims them down to the Top-5 sharpest cited facts ([ref_1..5]) for the LLM.",
+        schema: `Top-5 Cited Facts:\n[ref_1] 2d ago: ANA Airlines ₹64,000 (PASS)\n[ref_2] 15h ago: Chennai Intl Lounge ₹1,200 (PASS)\n[ref_3] 6m ago: Apple Store Chennai ₹1,29,000 (PASS)\n[ref_4..5] Prior hotel & merchant audit facts`,
+        rationale: "Passing 50 noisy records slows down the LLM and invites hallucinations; precision re-ranking feeds only 5 razor-sharp, citable facts."
+      },
+      {
+        id: "llm-service",
+        name: "LLM Service + Rate Limiter",
+        subtitle: "Grounded JSON + Exp. Backoff",
+        region: "Region 4 — Autonomous Agentic RAG Cluster",
+        accent: "#a855f7",
+        mode: "Grounded Reasoner + Shield",
+        sla: "3-8s (Fallback on Overload)",
+        x: 2076, y: 486, w: 204, h: 96,
+        lenses: ["agentic-rag"],
+        summary: "Protected by a Rate Limiter with exponential backoff (2^0, 2^1, 2^2s; falls back gracefully to Soft Decline + 2FA during overload spikes). Reasons over the transaction + Top-5 facts to output structured JSON verdict + DB citations.",
+        schema: `{\n  "verdict": "APPROVE",\n  "reason": "Plausible flight [ref_1] + airport [ref_2]; matches spend [ref_3].",\n  "citations": ["ref_1", "ref_2", "ref_3"]\n}`,
+        rationale: "Rate limiting with exponential backoff prevents Black Friday spikes from cascading into outages, while mandatory citations keep reasoning anchored in proprietary records."
+      },
+      {
+        id: "self-eval-agent",
+        name: "Self-Evaluation Agent",
+        subtitle: "Bounded Critic (Max ≤ 2 Retries)",
+        region: "Region 4 — Autonomous Agentic RAG Cluster",
+        accent: "#ec4899",
+        mode: "Grounding & Schema Critic",
+        sla: "100-300ms / check",
+        x: 1824, y: 486, w: 204, h: 96,
+        lenses: ["agentic-rag"],
+        summary: "Bounded critic (max 2 retries) verifying citation grounding (rejecting hallucinated claims not in [ref_1..5]), strict JSON schema compliance, and evidence sufficiency. Routes targeted retries cleanly along the dedicated top feedback lane.",
+        schema: `Checks:\n1) Every cited ref_id exists in Top-5?\n2) Strict JSON {verdict, reason, citations}?\n3) Enough context? Else retry <= 2 with few-shot prompt.`,
+        rationale: "Decoupling evaluation from the LLM prevents unguarded self-looping, while capping retries at ≤2 enforces the 10-15s SLA."
+      },
+      {
+        id: "rule-enforcement",
+        name: "Rule Enforcement",
+        subtitle: "100% Deterministic (Zero AI)",
+        region: "Region 4 — Autonomous Agentic RAG Cluster",
+        accent: "#10b981",
+        mode: "Deterministic Policy Code",
+        sla: "< 5ms Zero Hallucination",
+        x: 1572, y: 486, w: 204, h: 96,
+        lenses: ["agentic-rag"],
+        summary: "100% deterministic code (zero AI, zero hallucination). Validates hard bank compliance guardrails and user net-banking limits fetched from Redis; can unconditionally override the LLM's approval to DECLINE.",
+        schema: `// Pure Deterministic Code (No LLM)\nif (tx.amount > user_cfg.intl_single_tx_limit) {\n  return { status: "FAIL", code: "USER_LIMIT_EXCEEDED" };\n}\nif (tx.amount > 500000 && !tx.two_fa_verified) return FAIL;`,
+        rationale: "Probabilistic LLMs can never guarantee hard regulatory or financial caps. Pure deterministic policy code provides absolute auditability and zero hallucination."
+      },
+      {
+        id: "reporting-agent",
+        name: "Reporting Agent",
+        subtitle: "State Flip, Audit Log & PASS Sync",
+        region: "Region 4 — Autonomous Agentic RAG Cluster",
+        accent: "#10b981",
+        mode: "Finalizer & Multi-Sink Writer",
+        sla: "15-40ms Fan-Out",
+        x: 1320, y: 486, w: 204, h: 96,
+        lenses: ["agentic-rag", "vector-sync", "roaming-alert"],
+        summary: "Compiles the final explainable audit report, flips Redis state (PROCESSING -> PASS/FAIL), updates DynamoDB TransactionLog with citations, dispatches the final user notification via Global Event Bus, and writes PASS-only verdicts to Embedding / Encoder -> Vector DB.",
+        schema: `1) Redis: SETEX state:tx_9941 300 "PASS"\n2) DynamoDB: UpdateItem(status="PASS", citations=[...])\n3) Global Event Bus: notify user (home_region="IN")\n4) If PASS -> Embedding / Encoder (Path B real-time)`,
+        rationale: "Immediately indexing newly approved gray-zone trips (Path B) prevents repeated false declines on the traveler's next swipe an hour later, while keeping FAIL strictly out of Vector DB."
+      }
+    ];
+
+    /* =========================================================================
+       39 CLEAN ORTHOGONAL EDGES — ZERO CARD OVERLAPS, DEDICATED HIGHWAY TRACKS
+       ========================================================================= */
+    const EDGES = [
+      // --- REGION 1 & CROSS-BORDER SYNC BRIDGE ---
+      {
+        id: "e1", from: "client-pos", to: "event-collector",
+        label: "swipe / wallet token",
+        color: "#38bdf8", marker: "arr-cyan", style: "solid", bidir: true, pulse: true,
+        lenses: ["sync", "cross-border", "roaming-alert"],
+        d: "M 236 190 L 268 190",
+        lp: { x: 252, y: 118, w: 120, leader: "M 252 127 L 252 186" },
+        note: "Carries either a raw physical EMV card swipe or an already-tokenized Apple Pay / Google Pay tap, returning the live authorization verdict on the same session."
+      },
+      {
+        id: "e2", from: "event-collector", to: "anonymizer",
+        label: "raw PAN / token",
+        color: "#38bdf8", marker: "arr-cyan", style: "solid", bidir: true, pulse: true,
+        lenses: ["sync", "cross-border"],
+        d: "M 358 238 L 358 366",
+        lp: { x: 358, y: 302, w: 102 },
+        note: "In-country handoff keeping raw PAN strictly inside sovereign borders before HSM tokenization."
+      },
+      {
+        id: "e3", from: "anonymizer", to: "pii-vault",
+        label: "1st-time reg / SMS resolve (bypassed on repeat)",
+        color: "#f59e0b", marker: "arr-amber", style: "dashed", bidir: true, animDash: true, pulse: true,
+        lenses: ["cross-border", "roaming-alert"],
+        d: "M 268 414 L 236 414",
+        lp: { x: 326, y: 506, w: 230, leader: "M 252 414 L 252 498 Q 252 506 260 506 L 262 506" },
+        note: "Dashed control-plane bridge: bypassed completely on repeat live swipes (stateless HSM HMAC or wallet token). Used ONLY on first-time onboarding/registration, SMS 'YES' phone resolution, or in-country K1->K2 backfill."
+      },
+      {
+        id: "e4", from: "anonymizer", to: "global-api-gw",
+        label: "sync mTLS gRPC: anonymized tx ↔ verdict",
+        color: "#38bdf8", marker: "arr-cyan", style: "solid", bidir: true, pulse: true,
+        lenses: ["sync", "cross-border"],
+        d: "M 448 414 L 548 414",
+        lp: { x: 498, y: 414, w: 94, lines: ["sync mTLS gRPC", "tx ↔ verdict"] },
+        note: "Sole synchronous cross-border tunnel leaving the sovereign boundary over warm HTTP/2 mTLS connection pools (zero raw PII on wire)."
+      },
+
+      // --- REGION 2 SYNC FAST PATH (<500ms) ---
+      {
+        id: "e5", from: "global-api-gw", to: "decision-router",
+        label: "evaluate ↔ verdict",
+        color: "#38bdf8", marker: "arr-cyan", style: "solid", bidir: true, pulse: true,
+        lenses: ["sync", "cross-border"],
+        d: "M 646 366 L 646 198 Q 646 190 654 190 L 786 190",
+        lp: { x: 706, y: 190, w: 114 },
+        note: "Direct synchronous request/response loop — Global API Gateway resolves card_token -> account_token and exchanges verdicts directly with Decision Router."
+      },
+      {
+        id: "e6", from: "decision-router", to: "redis-cluster",
+        label: "1ms early rules + inline Lua velocity",
+        color: "#38bdf8", marker: "arr-cyan", style: "solid", bidir: true, pulse: true,
+        lenses: ["sync", "roaming-alert"],
+        d: "M 786 218 L 774 218 Q 766 218 766 226 L 766 874",
+        lp: { x: 766, y: 468, w: 190, vertical: true },
+        note: "Step 1 BEFORE ML/LLM: executes 1ms hard spend caps, frozen-card checks, 5-minute Soft Decline whitelists, and atomic Lua 10s-5m micro-velocity burst counters."
+      },
+      {
+        id: "e7", from: "decision-router", to: "ml-classifier",
+        label: "get risk score (0-100)",
+        color: "#38bdf8", marker: "arr-cyan", style: "solid", bidir: true, pulse: true,
+        lenses: ["sync"],
+        d: "M 996 190 L 1030 190",
+        lp: { x: 1013, y: 118, w: 124, leader: "M 1013 127 L 1013 186" },
+        note: "Stateless sync RPC returning 0-100 confidence score (>80 PASS, <50 FAIL, 50-80 Gray Zone)."
+      },
+      {
+        id: "e8", from: "redis-cluster", to: "ml-classifier",
+        label: "read rolling features",
+        color: "#38bdf8", marker: "arr-cyan", style: "solid", pulse: true,
+        lenses: ["sync"],
+        d: "M 814 874 L 814 724 Q 814 716 822 716 L 1058 716 Q 1066 716 1066 708 L 1066 238",
+        lp: { x: 1066, y: 432, w: 124, vertical: true },
+        note: "Sub-2ms lookup of Flink-materialized 1h-30d rolling behavioral features and travel_likely flags."
+      },
+      {
+        id: "e9", from: "dynamodb", to: "ml-classifier",
+        label: "5-10ms cache-miss fallback (1st-time traveler)",
+        color: "#2dd4bf", marker: "arr-teal", style: "dashed", animDash: true, pulse: true,
+        lenses: ["sync", "cross-border"],
+        d: "M 1126 874 L 1126 238",
+        lp: { x: 1126, y: 422, w: 222, vertical: true },
+        note: "Triggered on regional Redis cache miss (e.g., an Indian traveler's very first swipe in Tokyo): fetches ~1KB EntityProfile from local DynamoDB Global Table replica in 5-10ms and hydrates regional Redis."
+      },
+
+      // --- ASYNC FLINK, DURABILITY & MLOPS ---
+      {
+        id: "e10", from: "decision-router", to: "kafka-cluster",
+        label: "async tx + pre-swipe snapshot",
+        color: "#10b981", marker: "arr-emerald", style: "dashed", animDash: true, pulse: true,
+        lenses: ["async-mlops"],
+        d: "M 891 238 L 891 366",
+        lp: { x: 891, y: 302, w: 144, lines: ["async tx + pre-swipe", "feature snapshot"] },
+        note: "Fire-and-forget async event (0ms checkout impact) including the exact pre-swipe feature snapshot seen by ML Classifier to eliminate training-serving skew."
+      },
+      {
+        id: "e11", from: "kafka-cluster", to: "apache-flink",
+        label: "keyed by account_token",
+        color: "#10b981", marker: "arr-emerald", style: "dashed", animDash: true, pulse: true,
+        lenses: ["async-mlops"],
+        d: "M 891 462 L 891 588",
+        lp: { x: 891, y: 525, w: 132 },
+        note: "Partitioning by account_token pins each user to one stateful Flink worker, avoiding RocksDB state reloads and cross-node shuffling."
+      },
+      {
+        id: "e12", from: "apache-flink", to: "redis-cluster",
+        label: "update 1h-30d features & travel_likely",
+        color: "#10b981", marker: "arr-emerald", style: "dashed", animDash: true, pulse: true,
+        lenses: ["async-mlops", "cross-border"],
+        d: "M 842 684 L 842 726 Q 842 734 834 734 L 588 734 Q 580 734 580 742 L 580 874",
+        lp: { x: 668, y: 734, w: 174 },
+        note: "Idempotent SET of updated 1h-30d rolling aggregates and pre-trip travel_likely breadcrumbs (airlines, airports, foreign hotels) into regional Redis."
+      },
+      {
+        id: "e13", from: "apache-flink", to: "dynamodb",
+        label: "micro-batched write: Log + EntityProfile",
+        color: "#10b981", marker: "arr-emerald", style: "dashed", animDash: true, pulse: true,
+        lenses: ["async-mlops"],
+        d: "M 956 684 L 956 874",
+        lp: { x: 956, y: 760, w: 152, lines: ["micro-batched write:", "Log + EntityProfile"] },
+        note: "Apache Flink is the sole initial writer to DynamoDB — micro-batching slashes write IOPS cost 5-10x with zero checkout latency impact."
+      },
+      {
+        id: "e14", from: "dynamodb", to: "batch-retrainer",
+        label: "PASS + FAIL + pre-swipe snapshot",
+        color: "#a855f7", marker: "arr-violet", style: "dashed", animDash: true, pulse: true,
+        lenses: ["async-mlops"],
+        d: "M 1216 929 L 1270 929",
+        lp: { x: 1243, y: 856, w: 162, leader: "M 1243 866 L 1243 925" },
+        note: "Nightly S3/Parquet export containing both PASS and FAIL labeled outcomes plus exact pre-swipe feature snapshots."
+      },
+      {
+        id: "e15", from: "batch-retrainer", to: "ml-classifier",
+        label: "shadow / canary ML-2 swap",
+        color: "#a855f7", marker: "arr-violet", style: "dashed", animDash: true, pulse: true,
+        lenses: ["async-mlops"],
+        d: "M 1292 874 L 1292 742 Q 1292 734 1284 734 L 1192 734 Q 1184 734 1184 726 L 1184 238",
+        lp: { x: 1184, y: 422, w: 156, vertical: true },
+        note: "Zero-downtime deployment of retrained ONNX ML-2 in silent Shadow Mode followed by automated recall/false-decline canary promotion."
+      },
+
+      // --- PASS-ONLY VECTOR DB POPULATION ---
+      {
+        id: "e16", from: "dynamodb", to: "embedding-encoder",
+        label: "Path A: async PASS-only sync",
+        color: "#34d399", marker: "arr-green", style: "dashed", animDash: true, pulse: true,
+        lenses: ["vector-sync"],
+        d: "M 1196 874 L 1196 848 Q 1196 840 1204 840 L 1656 840 Q 1664 840 1664 848 L 1664 874",
+        lp: { x: 1476, y: 840, w: 168 },
+        note: "Path A: Asynchronous background sync indexing all >99% normal approved (PASS) transactions into Vector DB — strictly filtering out FAIL."
+      },
+      {
+        id: "e17", from: "embedding-encoder", to: "vector-db",
+        label: "upsert vector + account_token metadata",
+        color: "#34d399", marker: "arr-green", style: "solid", pulse: true,
+        lenses: ["vector-sync"],
+        d: "M 1914 929 L 1968 929",
+        lp: { x: 1941, y: 856, w: 184, leader: "M 1941 866 L 1941 925" },
+        note: "Stores dense embedding alongside exact scalar metadata (account_token, status=PASS, country, timestamp) to enable deterministic tenant partitioning."
+      },
+
+      // --- ROAMING ALERTS, SOFT DECLINE & 2FA ---
+      {
+        id: "e18", from: "decision-router", to: "global-event-bus",
+        label: "soft decline / alert (home_region)",
+        color: "#fb923c", marker: "arr-coral", style: "dashed", animDash: true, pulse: true,
+        lenses: ["cross-border", "roaming-alert"],
+        d: "M 786 164 L 532 164 Q 524 164 524 172 L 524 556 Q 524 564 532 564 L 626 564 Q 634 564 634 572 L 634 588",
+        lp: { x: 524, y: 318, w: 182, vertical: true },
+        note: "Publishes tokenized Soft Decline challenges tagged with non-PII home_region ('IN') so the user can confirm via SMS/Push and unlock a 5m Redis retry whitelist."
+      },
+      {
+        id: "e19", from: "global-event-bus", to: "in-country-notif",
+        label: "route to home country",
+        color: "#fb923c", marker: "arr-coral", style: "dashed", animDash: true, pulse: true,
+        lenses: ["cross-border", "roaming-alert"],
+        d: "M 548 636 L 236 636",
+        lp: { x: 396, y: 636, w: 132 },
+        note: "Routes strictly to the sovereign home region's SQS queue based on home_region metadata — zero foreign PII exposure."
+      },
+      {
+        id: "e20", from: "in-country-notif", to: "pii-vault",
+        label: "read-only: resolve phone/device",
+        color: "#fb923c", marker: "arr-coral", style: "dashed", animDash: true, pulse: true,
+        lenses: ["cross-border", "roaming-alert"],
+        d: "M 146 588 L 146 462",
+        lp: { x: 146, y: 525, w: 162 },
+        note: "In-country read-only de-tokenization resolving account_token into real +91 phone number or APNs/FCM push device token."
+      },
+      {
+        id: "e21", from: "in-country-notif", to: "client-pos",
+        label: "Push / SMS / 2FA (works globally)",
+        color: "#fb923c", marker: "arr-coral", style: "dashed", animDash: true, pulse: true,
+        lenses: ["cross-border", "roaming-alert"],
+        d: "M 56 636 L 44 636 Q 38 636 38 628 L 38 198 Q 38 190 44 190 L 56 190",
+        lp: { x: 38, y: 306, w: 174, vertical: true },
+        note: "Delivers Push / SMS / 2FA challenge over global carrier roaming and APNs/FCM straight to the user's phone anywhere in the world."
+      },
+
+      // --- REGION 4: GRAY-ZONE AGENTIC RAG (10-15s) ---
+      {
+        id: "e22", from: "decision-router", to: "tx-handler",
+        label: "<1% gray zone (50-80)",
+        color: "#a855f7", marker: "arr-violet", style: "dashed", animDash: true, pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 891 142 L 891 102 Q 891 94 899 94 L 1414 94 Q 1422 94 1422 102 L 1422 186",
+        lp: { x: 1146, y: 94, w: 138 },
+        note: "Hands off only the <1% ambiguous transactions (confidence 50-80) asynchronously to the Agentic RAG cluster."
+      },
+      {
+        id: "e23", from: "tx-handler", to: "redis-cluster",
+        label: "set PROCESSING (5m TTL)",
+        color: "#a855f7", marker: "arr-violet", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 1356 282 L 1356 346 Q 1356 354 1348 354 L 1280 354 Q 1272 354 1272 362 L 1272 744 Q 1272 752 1264 752 L 728 752 Q 720 752 720 760 L 720 874",
+        lp: { x: 1272, y: 500, w: 146, vertical: true },
+        note: "Marks the gray-zone transaction as PROCESSING in Redis (5-minute TTL) immediately upon entry so the UI shows a bounded pending status."
+      },
+      {
+        id: "e23b", from: "tx-handler", to: "global-event-bus",
+        label: "optional parallel 2FA",
+        color: "#94a3b8", marker: "arr-slate", style: "dashed", thin: true, animDash: true,
+        lenses: ["agentic-rag", "roaming-alert"],
+        d: "M 1404 282 L 1404 434 Q 1404 442 1396 442 L 1290 442 Q 1282 442 1282 450 L 1282 496 Q 1282 504 1274 504 L 682 504 Q 674 504 674 512 L 674 588",
+        lp: { x: 1018, y: 504, w: 124 },
+        note: "Optional side-by-side OTP / automated call challenge fired concurrently during the 10-15s RAG audit window for parallel human confirmation."
+      },
+      {
+        id: "e24", from: "tx-handler", to: "intent-subquery",
+        label: "tx + ML score",
+        color: "#a855f7", marker: "arr-violet", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 1524 234 L 1572 234",
+        lp: { x: 1548, y: 306, w: 84, leader: "M 1548 296 L 1548 238" },
+        note: "Forwards full anonymized transaction JSON plus ML Classifier score to begin query decomposition."
+      },
+      {
+        id: "e25", from: "intent-subquery", to: "retriever-service",
+        label: "S1, S2, S3 sub-queries",
+        color: "#a855f7", marker: "arr-violet", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 1776 234 L 1824 234",
+        lp: { x: 1800, y: 306, w: 126, leader: "M 1800 296 L 1800 238" },
+        note: "Sends decomposed semantic sub-queries (S1 travel breadcrumbs, S2 spending ceiling, S3 global merchant/fraud pattern)."
+      },
+      {
+        id: "e26", from: "retriever-service", to: "vector-db",
+        label: "tenant filter S1/S2 + HNSW S3 → Top-50",
+        color: "#a855f7", marker: "arr-violet", style: "solid", bidir: true, pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 1986 282 L 1986 332 Q 1986 340 1994 340 L 2288 340 Q 2296 340 2296 348 L 2296 874",
+        lp: { x: 2296, y: 742, w: 204, vertical: true },
+        note: "Hybrid Vector DB search: deterministic tenant metadata filter (account_token == X) for S1/S2 + global HNSW ANN for S3, returning Top-50 candidates in <1ms."
+      },
+      {
+        id: "e27", from: "redis-cluster", to: "retriever-service",
+        label: "1-7d recent history",
+        color: "#38bdf8", marker: "arr-cyan", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 614 874 L 614 814 Q 614 806 622 806 L 1792 806 Q 1800 806 1800 798 L 1800 370 Q 1800 362 1808 362 L 1864 362 Q 1872 362 1872 354 L 1872 282",
+        lp: { x: 1528, y: 806, w: 118 },
+        note: "Bridges asynchronous Vector DB indexing lag by supplying the last 1-7 days of immediate traveler transactions from Redis."
+      },
+      {
+        id: "e28", from: "retriever-service", to: "re-ranker",
+        label: "Top-50 candidates",
+        color: "#a855f7", marker: "arr-violet", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 2028 234 L 2076 234",
+        lp: { x: 2052, y: 164, w: 108, leader: "M 2052 174 L 2052 230" },
+        note: "Sends Top-50 combined candidate matches for accurate cross-encoder precision scoring."
+      },
+      {
+        id: "e29", from: "re-ranker", to: "llm-service",
+        label: "Top-5 cited facts",
+        color: "#a855f7", marker: "arr-violet", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 2178 282 L 2178 486",
+        lp: { x: 2178, y: 404, w: 108 },
+        note: "Delivers only the Top-5 highest-signal historical records ([ref_1..5]) into the rate-limited LLM prompt."
+      },
+      {
+        id: "e30", from: "llm-service", to: "self-eval-agent",
+        label: "draft JSON + citations",
+        color: "#a855f7", marker: "arr-violet", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 2076 534 L 2028 534",
+        lp: { x: 2052, y: 616, w: 124, leader: "M 2052 606 L 2052 538" },
+        note: "Submits structured JSON verdict and explicit DB reference citations for hallucination & schema auditing."
+      },
+
+      // --- DEDICATED TOP BOUNDED RETRY LANE (<= 2 RETRIES + FEW-SHOT) ---
+      {
+        id: "e31a", from: "self-eval-agent", to: "intent-subquery",
+        label: "bounded retry ≤ 2 + few-shot",
+        color: "#ec4899", marker: "arr-magenta", style: "dashed", animDash: true, pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 1926 486 L 1926 392 Q 1926 384 1934 384 L 2044 384 Q 2052 384 2052 376 L 2052 132 Q 2052 124 2044 124 L 1682 124 Q 1674 124 1674 132 L 1674 186",
+        lp: { x: 1858, y: 124, w: 162 },
+        note: "When evidence is insufficient, routes a bounded retry (max ≤ 2) up the dedicated top lane back to Intent & Sub-Query to broaden search queries."
+      },
+      {
+        id: "e31b", from: "self-eval-agent", to: "llm-service",
+        label: "retry LLM + few-shot",
+        color: "#ec4899", marker: "arr-magenta", style: "dashed", animDash: true, pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 1926 486 L 1926 392 Q 1926 384 1934 384 L 2044 384 Q 2052 384 2052 376 L 2052 132 Q 2052 124 2060 124 L 2310 124 Q 2318 124 2318 132 L 2318 526 Q 2318 534 2310 534 L 2280 534",
+        lp: { x: 2188, y: 124, w: 122 },
+        note: "When citations fail grounding or JSON schema is malformed, routes back to LLM Service with strict few-shot correction instructions."
+      },
+
+      // --- DETERMINISTIC RULES & REPORTING FAN-OUT ---
+      {
+        id: "e32", from: "self-eval-agent", to: "rule-enforcement",
+        label: "grounded verdict",
+        color: "#10b981", marker: "arr-emerald", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 1824 534 L 1776 534",
+        lp: { x: 1800, y: 454, w: 102, leader: "M 1800 464 L 1800 530" },
+        note: "Passes citation-verified, schema-valid audit output into the deterministic policy engine."
+      },
+      {
+        id: "e33", from: "redis-cluster", to: "rule-enforcement",
+        label: "hard compliance rules & limits",
+        color: "#10b981", marker: "arr-emerald", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 650 874 L 650 796 Q 650 788 658 788 L 1666 788 Q 1674 788 1674 780 L 1674 582",
+        lp: { x: 1456, y: 788, w: 164 },
+        note: "Reads persistent bank compliance guardrails and user-configured net-banking caps from Redis (zero eviction)."
+      },
+      {
+        id: "e34", from: "rule-enforcement", to: "reporting-agent",
+        label: "final deterministic verdict",
+        color: "#10b981", marker: "arr-emerald", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 1572 534 L 1524 534",
+        lp: { x: 1548, y: 454, w: 146, leader: "M 1548 464 L 1548 530" },
+        note: "Emits authoritative PASS or FAIL outcome with hard compliance guarantees (zero hallucination)."
+      },
+      {
+        id: "e35", from: "reporting-agent", to: "redis-cluster",
+        label: "flip state: PASS / FAIL",
+        color: "#10b981", marker: "arr-emerald", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 1356 582 L 1356 762 Q 1356 770 1348 770 L 694 770 Q 686 770 686 778 L 686 874",
+        lp: { x: 1094, y: 770, w: 136 },
+        note: "Immediately transitions the user's pending PROCESSING spinner in Redis to definitive PASS or FAIL."
+      },
+      {
+        id: "e36", from: "reporting-agent", to: "dynamodb",
+        label: "UpdateItem: status + citations",
+        color: "#10b981", marker: "arr-emerald", style: "solid", pulse: true,
+        lenses: ["agentic-rag"],
+        d: "M 1396 582 L 1396 708 Q 1396 716 1388 716 L 1094 716 Q 1086 716 1086 724 L 1086 874",
+        lp: { x: 1226, y: 716, w: 168 },
+        note: "Durably updates DynamoDB TransactionLog with final PASS/FAIL status, reasoning text, and cited [ref_1..5] links."
+      },
+      {
+        id: "e37", from: "reporting-agent", to: "global-event-bus",
+        label: "final user notification",
+        color: "#fb923c", marker: "arr-coral", style: "dashed", animDash: true, pulse: true,
+        lenses: ["agentic-rag", "roaming-alert"],
+        d: "M 1320 534 L 714 534 Q 706 534 706 542 L 706 588",
+        lp: { x: 1044, y: 534, w: 130 },
+        note: "Publishes finalized audit alert to Global Event Bus -> home-region In-Country Notif -> user's phone."
+      },
+      {
+        id: "e38", from: "reporting-agent", to: "embedding-encoder",
+        label: "Path B: real-time PASS-only writeback",
+        color: "#34d399", marker: "arr-green", style: "solid", pulse: true,
+        lenses: ["agentic-rag", "vector-sync"],
+        d: "M 1456 582 L 1456 726 Q 1456 734 1464 734 L 1756 734 Q 1764 734 1764 742 L 1764 874",
+        lp: { x: 1610, y: 734, w: 204 },
+        note: "Path B: Real-time writeback of newly approved (PASS-only) gray-zone audits into Vector DB so subsequent swipes on the same trip immediately recognize the verified behavior."
+      }
+    ];
+
+    /* =========================================================================
+       7 INTERACTIVE FLOW LENSES
+       ========================================================================= */
+    const LENS_META = {
+      all: {
+        dot: "#f1f5f9",
+        bg: "rgba(241, 245, 249, 0.13)",
+        border: "rgba(241, 245, 249, 0.45)",
+        summary: "All Flows · 4 Regions · 24 Components · Drag to pan, wheel to zoom, click any node or edge to inspect."
+      },
+      sync: {
+        dot: "#38bdf8",
+        bg: "rgba(56, 189, 248, 0.15)",
+        border: "rgba(56, 189, 248, 0.65)",
+        summary: "Sync Fast Path (<500ms): Client ↔ Collector ↔ Stateless HSM ↔ Gateway ↔ Router (1ms early rules + Lua velocity) ↔ ML ONNX (+ Redis / 5-10ms DynamoDB fallback)."
+      },
+      "cross-border": {
+        dot: "#f59e0b",
+        bg: "rgba(245, 158, 11, 0.15)",
+        border: "rgba(245, 158, 11, 0.65)",
+        summary: "Cross-Border & HSM: Wallet tokens pass through; raw PANs hashed in HSM RAM (K_v2) -> CardTokenIndex -> account_token; 1st-time traveler hits local 5-10ms DynamoDB; alerts route home."
+      },
+      "async-mlops": {
+        dot: "#10b981",
+        bg: "rgba(16, 185, 129, 0.15)",
+        border: "rgba(16, 185, 129, 0.65)",
+        summary: "Async Flink & MLOps: Router logs tx + pre-swipe snapshot → Kafka (keyed by account_token) → Flink (1h-30d windows + micro-batched DynamoDB) → Nightly Batch Retrainer → Shadow ML-2."
+      },
+      "agentic-rag": {
+        dot: "#a855f7",
+        bg: "rgba(168, 85, 247, 0.16)",
+        border: "rgba(168, 85, 247, 0.65)",
+        summary: "Gray-Zone Agentic RAG (10-15s): Handler (Redis PROCESSING) → S1/S2/S3 → Hybrid Retriever → Re-Ranker (Top-5) → Rate-Limited LLM → Bounded Critic (≤2) → Deterministic Rules → Reporting."
+      },
+      "vector-sync": {
+        dot: "#34d399",
+        bg: "rgba(52, 211, 153, 0.15)",
+        border: "rgba(52, 211, 153, 0.65)",
+        summary: "PASS-Only Vector Sync: Path A (async DynamoDB PASS sync) + Path B (real-time Reporting Agent PASS writeback) → Embedding/Encoder → Vector DB (+ account_token metadata). FAIL excluded."
+      },
+      "roaming-alert": {
+        dot: "#fb923c",
+        bg: "rgba(251, 146, 60, 0.15)",
+        border: "rgba(251, 146, 60, 0.65)",
+        summary: "Roaming Alert & 2FA: Router / Handler / Reporting → Global Event Bus (home_region) → In-Country Notif → PII Vault (read-only) → Global Push/SMS/2FA; YES reply unlocks 5m Redis whitelist."
+      }
+    };
+
+    /* =========================================================================
+       ARCHIFY JSON REPRESENTATION (schema_version: 1)
+       ========================================================================= */
+    const ARCHIFY_JSON = {
+      schema_version: 1,
+      diagram_type: "architecture",
+      meta: {
+        title: "Real-Time Global Payment Security System — Complete End-to-End Blueprint (Phase 1 + Phase 2)",
+        slas: ["99%+ <500ms Sync", "<1% 10-15s Agentic RAG", "Zero-PII Global Core"],
+        theme: "archify-dark-slate",
+        viewport: { width: 2360, height: 1150 }
+      },
+      regions: [
+        { id: "region-1-sovereign", label: "Sovereign In-Country Boundary (GDPR / DPDP / RBI — PII Never Leaves)", bounds: { x: 24, y: 64, width: 444, height: 1058 }, nodes: ["client-pos", "event-collector", "anonymizer", "pii-vault", "in-country-notif"] },
+        { id: "region-2-core", label: "Global Real-Time Core (99%+ Sync <500ms + Async Streaming)", bounds: { x: 504, y: 64, width: 750, height: 638 }, nodes: ["global-api-gw", "decision-router", "ml-classifier", "kafka-cluster", "apache-flink", "global-event-bus"] },
+        { id: "region-3-storage", label: "Global Storage & ML Ops (Multi-Master Durability + Hot Cache + Semantic Index)", bounds: { x: 504, y: 826, width: 1832, height: 296 }, nodes: ["redis-cluster", "dynamodb", "batch-retrainer", "embedding-encoder", "vector-db"] },
+        { id: "region-4-rag", label: "Autonomous Agentic RAG Cluster (<1% Gray Zone 50-80 — 10-15s Audit SLA)", bounds: { x: 1296, y: 64, width: 1040, height: 638 }, nodes: ["tx-handler", "intent-subquery", "retriever-service", "re-ranker", "llm-service", "self-eval-agent", "rule-enforcement", "reporting-agent"] }
+      ],
+      nodes: NODES.map(n => ({
+        id: n.id,
+        name: n.name,
+        subtitle: n.subtitle,
+        region: n.region,
+        mode: n.mode,
+        sla: n.sla,
+        position: { x: n.x, y: n.y },
+        size: { width: n.w, height: n.h },
+        lenses: n.lenses
+      })),
+      edges: EDGES.map(e => ({
+        id: e.id,
+        from: e.from,
+        to: e.to,
+        label: e.label,
+        style: e.style,
+        bidirectional: Boolean(e.bidir),
+        lenses: e.lenses
+      }))
+    };
+
+    /* =========================================================================
+       SVG RENDERER, ANIMATED SIGNAL PULSES & PAN/ZOOM ENGINE
+       ========================================================================= */
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const blueprintSvg = document.getElementById("blueprintSvg");
+    const viewportRoot = document.getElementById("viewportRoot");
+    const edgesLayer = document.getElementById("edgesLayer");
+    const pulsesLayer = document.getElementById("pulsesLayer");
+    const nodesLayer = document.getElementById("nodesLayer");
+
+    let activeLens = "all";
+    let selection = null;
+    let rafId = null;
+    let pulseItems = [];
+    let viewState = { scale: 1, tx: 0, ty: 0 };
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function wrapText(text, maxChars) {
+      if (text.length <= maxChars) return [text];
+      const words = text.split(" ");
+      const out = [];
+      let cur = "";
+      for (const w of words) {
+        const next = cur ? `${cur} ${w}` : w;
+        if (next.length <= maxChars) cur = next;
+        else {
+          if (cur) out.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) out.push(cur);
+      return out.slice(0, 2);
+    }
+
+    function renderEdges() {
+      edgesLayer.innerHTML = "";
+      EDGES.forEach(edge => {
+        const g = svgEl("g", {
+          class: "arch-edge",
+          "data-edge-id": edge.id,
+          tabindex: "0",
+          role: "button",
+          "aria-label": `${edge.label} connection`
+        });
+
+        // Wide transparent click target
+        g.appendChild(svgEl("path", {
+          d: edge.d, fill: "none", stroke: "transparent", "stroke-width": "16", "stroke-linecap": "round"
+        }));
+
+        // Dark crossing casing
+        g.appendChild(svgEl("path", {
+          d: edge.d, fill: "none", stroke: "#0b1120",
+          "stroke-width": edge.thin ? "4" : "5.2",
+          "stroke-linecap": "round", "stroke-linejoin": "round"
+        }));
+
+        // Main colored path
+        const pAttrs = {
+          id: `path-${edge.id}`,
+          class: "edge-path",
+          d: edge.d,
+          fill: "none",
+          stroke: edge.color,
+          "stroke-width": edge.thin ? "1.3" : (edge.style === "solid" ? "1.85" : "1.65"),
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "marker-end": `url(#${edge.marker})`,
+          opacity: edge.thin ? "0.75" : "0.94"
+        };
+        if (edge.bidir) pAttrs["marker-start"] = `url(#${edge.marker})`;
+        if (edge.style === "dashed") pAttrs["stroke-dasharray"] = "6.5 4.5";
+        g.appendChild(svgEl("path", pAttrs));
+
+        // Optional leader line for tight spans
+        const lp = edge.lp;
+        if (lp.leader) {
+          g.appendChild(svgEl("path", {
+            d: lp.leader, fill: "none", stroke: edge.color,
+            "stroke-width": "1", "stroke-dasharray": "2.5 2.5", opacity: "0.72"
+          }));
+        }
+
+        // Crisp pill label
+        const lg = svgEl("g", {
+          transform: lp.vertical
+            ? `translate(${lp.x}, ${lp.y}) rotate(-90)`
+            : `translate(${lp.x}, ${lp.y})`
+        });
+
+        const isMulti = Array.isArray(lp.lines) && lp.lines.length === 2;
+        const pillH = isMulti ? 25 : 18;
+        lg.appendChild(svgEl("rect", {
+          x: -lp.w / 2,
+          y: -pillH / 2,
+          width: lp.w,
+          height: pillH,
+          rx: 5,
+          fill: "#0b1120",
+          stroke: edge.color,
+          "stroke-opacity": "0.58",
+          "stroke-width": "0.95"
+        }));
+
+        if (isMulti) {
+          lp.lines.forEach((line, idx) => {
+            const t = svgEl("text", {
+              x: 0,
+              y: idx === 0 ? -2.1 : 8.4,
+              "text-anchor": "middle",
+              fill: "#f1f5f9",
+              "font-family": "JetBrains Mono, ui-monospace, monospace",
+              "font-size": "8",
+              "font-weight": "600"
+            });
+            t.textContent = line;
+            lg.appendChild(t);
+          });
+        } else {
+          const t = svgEl("text", {
+            x: 0,
+            y: 3.1,
+            "text-anchor": "middle",
+            fill: "#f1f5f9",
+            "font-family": "JetBrains Mono, ui-monospace, monospace",
+            "font-size": "8.4",
+            "font-weight": "600"
+          });
+          t.textContent = edge.label;
+          lg.appendChild(t);
+        }
+
+        g.appendChild(lg);
+
+        g.addEventListener("click", ev => {
+          ev.stopPropagation();
+          selectEdge(edge.id);
+        });
+        g.addEventListener("keydown", ev => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            selectEdge(edge.id);
+          }
+        });
+
+        edgesLayer.appendChild(g);
+      });
+    }
+
+    function renderNodes() {
+      nodesLayer.innerHTML = "";
+      NODES.forEach(node => {
+        const g = svgEl("g", {
+          class: "arch-node",
+          "data-node-id": node.id,
+          tabindex: "0",
+          role: "button",
+          "aria-label": `${node.name}: ${node.subtitle}`
+        });
+
+        // Crisp dark slate node card
+        g.appendChild(svgEl("rect", {
+          class: "node-rect",
+          x: node.x,
+          y: node.y,
+          width: node.w,
+          height: node.h,
+          rx: 10,
+          fill: "#111827",
+          stroke: "#334155",
+          "stroke-width": "1.2"
+        }));
+
+        // Left color-coded accent bar
+        g.appendChild(svgEl("rect", {
+          x: node.x + 1.5,
+          y: node.y + 10,
+          width: 3.4,
+          height: node.h - 20,
+          rx: 1.7,
+          fill: node.accent
+        }));
+
+        // Top-Right custom inline SVG icon badge
+        const bx = node.x + node.w - 38;
+        const by = node.y + 10;
+        g.appendChild(svgEl("rect", {
+          x: bx,
+          y: by,
+          width: 28,
+          height: 28,
+          rx: 7,
+          fill: "#0b1120",
+          stroke: "#1e293b",
+          "stroke-width": "1"
+        }));
+
+        const iconSvg = svgEl("svg", {
+          x: bx + 2.5,
+          y: by + 2.5,
+          width: 23,
+          height: 23,
+          viewBox: "0 0 24 24"
+        });
+        iconSvg.innerHTML = ICONS[node.id] || "";
+        g.appendChild(iconSvg);
+
+        // Node Title
+        const titleMax = node.w <= 185 ? 16 : (node.w <= 215 ? 19 : 26);
+        const titleLines = wrapText(node.name, titleMax);
+        titleLines.forEach((line, idx) => {
+          const t = svgEl("text", {
+            x: node.x + 13,
+            y: node.y + (titleLines.length > 1 ? 21 + idx * 13.5 : 27),
+            fill: "#f8fafc",
+            "font-family": "Inter, system-ui, sans-serif",
+            "font-size": node.w <= 185 ? "11.2" : "12",
+            "font-weight": "700"
+          });
+          t.textContent = line;
+          g.appendChild(t);
+        });
+
+        // Node Subtitle
+        const subMax = node.w <= 185 ? 25 : (node.w <= 215 ? 29 : 40);
+        const subLines = wrapText(node.subtitle, subMax);
+        const subBaseY = node.y + (titleLines.length > 1 ? 53 : 51);
+        subLines.forEach((line, idx) => {
+          const s = svgEl("text", {
+            x: node.x + 13,
+            y: subBaseY + idx * 12.5,
+            fill: "#94a3b8",
+            "font-family": "JetBrains Mono, ui-monospace, monospace",
+            "font-size": "8.4"
+          });
+          s.textContent = line;
+          g.appendChild(s);
+        });
+
+        // Bottom SLA Micro-Badge
+        const slaTxt = node.sla.toUpperCase();
+        const badgeW = Math.min(node.w - 26, Math.max(76, slaTxt.length * 4.8 + 14));
+        const badgeY = node.y + node.h - 21;
+        g.appendChild(svgEl("rect", {
+          x: node.x + 13,
+          y: badgeY,
+          width: badgeW,
+          height: 14,
+          rx: 4,
+          fill: "#0b1120",
+          stroke: node.accent,
+          "stroke-opacity": "0.38",
+          "stroke-width": "0.85"
+        }));
+        const bt = svgEl("text", {
+          x: node.x + 13 + badgeW / 2,
+          y: badgeY + 9.6,
+          "text-anchor": "middle",
+          fill: node.accent,
+          "font-family": "JetBrains Mono, ui-monospace, monospace",
+          "font-size": "7.4",
+          "font-weight": "700"
+        });
+        bt.textContent = slaTxt;
+        g.appendChild(bt);
+
+        g.addEventListener("click", ev => {
+          ev.stopPropagation();
+          selectNode(node.id);
+        });
+        g.addEventListener("keydown", ev => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            selectNode(node.id);
+          }
+        });
+
+        nodesLayer.appendChild(g);
+      });
+    }
+
+    /* =========================================================================
+       FLOW LENS FILTERING & GLOWING MOVING SIGNAL DOTS
+       ========================================================================= */
+    function stopPulses() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      pulsesLayer.innerHTML = "";
+      pulseItems = [];
+    }
+
+    function startPulses(lens) {
+      stopPulses();
+      if (lens === "all") return;
+
+      const activeEdges = EDGES.filter(e => e.lenses.includes(lens) && e.pulse);
+      if (!activeEdges.length) return;
+
+      activeEdges.forEach((edge, idx) => {
+        const pathEl = document.getElementById(`path-${edge.id}`);
+        if (!pathEl) return;
+        const len = pathEl.getTotalLength();
+        const dot = svgEl("circle", {
+          r: "4.6",
+          fill: edge.color,
+          filter: "url(#pulseGlow)",
+          opacity: "0.97"
+        });
+        pulsesLayer.appendChild(dot);
+
+        pulseItems.push({
+          pathEl,
+          dot,
+          len,
+          bidir: Boolean(edge.bidir),
+          speed: 175,
+          offset: (idx * 42) % Math.max(1, len)
+        });
+      });
+
+      let last = null;
+      function frame(ts) {
+        if (last === null) last = ts;
+        const dt = (ts - last) / 1000;
+        last = ts;
+        for (const p of pulseItems) {
+          const cycle = p.bidir ? p.len * 2 : p.len;
+          p.offset = (p.offset + p.speed * dt) % Math.max(1, cycle);
+          const dist = p.bidir && p.offset > p.len ? cycle - p.offset : p.offset;
+          const pt = p.pathEl.getPointAtLength(Math.max(0, Math.min(p.len, dist)));
+          p.dot.setAttribute("cx", pt.x.toFixed(1));
+          p.dot.setAttribute("cy", pt.y.toFixed(1));
+        }
+        rafId = requestAnimationFrame(frame);
+      }
+
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function applyLens(lens) {
+      activeLens = lens;
+      const meta = LENS_META[lens] || LENS_META.all;
+
+      document.querySelectorAll(".lens-pill").forEach(btn => {
+        const on = btn.getAttribute("data-lens") === lens;
+        btn.classList.toggle("is-active", on);
+        btn.style.background = on ? meta.bg : "";
+        btn.style.borderColor = on ? meta.border : "";
+      });
+
+      document.getElementById("lensSummaryDot").style.background = meta.dot;
+      document.getElementById("lensSummaryText").textContent = meta.summary;
+
+      if (lens === "all") {
+        stopPulses();
+        document.querySelectorAll(".arch-node").forEach(el => el.classList.remove("is-dimmed"));
+        document.querySelectorAll(".arch-edge").forEach(el => {
+          el.classList.remove("is-dimmed", "is-highlighted");
+          const p = el.querySelector(".edge-path");
+          if (p) p.classList.remove("edge-dash-anim");
+        });
+        return;
+      }
+
+      document.querySelectorAll(".arch-node").forEach(el => {
+        const node = NODES.find(n => n.id === el.getAttribute("data-node-id"));
+        el.classList.toggle("is-dimmed", !(node && node.lenses.includes(lens)));
+      });
+
+      document.querySelectorAll(".arch-edge").forEach(el => {
+        const edge = EDGES.find(e => e.id === el.getAttribute("data-edge-id"));
+        const match = Boolean(edge && edge.lenses.includes(lens));
+        el.classList.toggle("is-dimmed", !match);
+        el.classList.toggle("is-highlighted", match);
+        const p = el.querySelector(".edge-path");
+        if (p) p.classList.toggle("edge-dash-anim", Boolean(match && edge.animDash));
+      });
+
+      startPulses(lens);
+    }
+
+    /* =========================================================================
+       RIGHT-SIDE COLLAPSIBLE INSPECTOR DRAWER
+       ========================================================================= */
+    const inspDrawer = document.getElementById("inspectorDrawer");
+    const inspIconBox = document.getElementById("inspIconBox");
+    const inspTitle = document.getElementById("inspTitle");
+    const inspSub = document.getElementById("inspSub");
+    const inspBody = document.getElementById("inspBody");
+
+    function clearSelection() {
+      document.querySelectorAll(".arch-node").forEach(el => el.classList.remove("is-selected"));
+      document.querySelectorAll(".arch-edge").forEach(el => el.classList.remove("is-selected"));
+    }
+
+    function ensureInspectorOpen() {
+      if (inspDrawer.classList.contains("is-collapsed")) {
+        inspDrawer.classList.remove("is-collapsed");
+        document.getElementById("btnToggleInspector").textContent = "Hide Inspector";
+      }
+    }
+
+    function renderOverviewInspector() {
+      selection = null;
+      clearSelection();
+
+      inspIconBox.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24">${ICONS.overview}</svg>`;
+      inspTitle.textContent = "Complete End-to-End Blueprint";
+      inspSub.textContent = "Phase 1 + Phase 2 Unified Overview";
+
+      inspBody.innerHTML = `
+        <div class="insp-card">
+          <div class="insp-section-title">Architecture Summary</div>
+          <p class="insp-prose">
+            Combines a <strong>sub-500ms synchronous authorization core</strong> (99%+ of traffic) with an <strong>asynchronous Flink + MLOps streaming backbone</strong> and an <strong>autonomous Agentic RAG cluster</strong> for &lt;1% gray-zone (50–80) audits — while keeping 100% of raw citizen PII strictly inside each sovereign country.
+          </p>
+        </div>
+
+        <div class="insp-card">
+          <div class="insp-section-title">Key Production Design Wins</div>
+          <ul class="bullet-list">
+            <li><span style="color:#f59e0b; font-family:var(--font-mono);">1.</span><span><strong>Stateless Cross-Border Identity:</strong> Wallet tokens pass through; raw cards hash in HSM RAM (<code>HMAC-SHA256</code>) and map via <code>CardTokenIndex</code> to immutable <code>account_token</code>.</span></li>
+            <li><span style="color:#38bdf8; font-family:var(--font-mono);">2.</span><span><strong>1ms Early Hard Rules + Lua Velocity:</strong> Decision Router stops frozen cards, cap breaches, and 10s–5m bot bursts before ML or LLM spend.</span></li>
+            <li><span style="color:#10b981; font-family:var(--font-mono);">3.</span><span><strong>Anti-Skew Async Flink:</strong> Router logs exact pre-swipe feature snapshots to Kafka; Flink micro-batches DynamoDB writes with zero checkout impact.</span></li>
+            <li><span style="color:#a855f7; font-family:var(--font-mono);">4.</span><span><strong>Grounded Bounded RAG + Zero-AI Rules:</strong> Hybrid tenant-filtered <code>S1/S2</code> + global HNSW <code>S3</code>, bounded critic (≤2 retries), and deterministic policy enforcement.</span></li>
+            <li><span style="color:#34d399; font-family:var(--font-mono);">5.</span><span><strong>PASS-Only Vector Hygiene:</strong> Dual-path vector sync excludes <code>FAIL</code> records so fraud never pollutes trusted baselines.</span></li>
+          </ul>
+        </div>
+
+        <div class="insp-card">
+          <div class="insp-section-title">Quick-Jump Deep Dives</div>
+          <div class="chip-row">
+            <button type="button" class="jump-chip" data-jump-node="anonymizer">Anonymizer (HSM)</button>
+            <button type="button" class="jump-chip" data-jump-node="decision-router">Decision Router</button>
+            <button type="button" class="jump-chip" data-jump-node="dynamodb">DynamoDB Tables</button>
+            <button type="button" class="jump-chip" data-jump-node="redis-cluster">Redis 4 Key Types</button>
+            <button type="button" class="jump-chip" data-jump-node="vector-db">Vector DB Hybrid</button>
+            <button type="button" class="jump-chip" data-jump-node="self-eval-agent">Self-Eval Critic</button>
+            <button type="button" class="jump-chip" data-jump-node="rule-enforcement">Deterministic Rules</button>
+            <button type="button" class="jump-chip" data-jump-edge="e3">Vault Dashed Bridge</button>
+          </div>
+        </div>
+      `;
+
+      bindJumpChips();
+    }
+
+    function selectNode(nodeId) {
+      const node = NODES.find(n => n.id === nodeId);
+      if (!node) return;
+      ensureInspectorOpen();
+      selection = { kind: "node", id: nodeId };
+      clearSelection();
+
+      const el = document.querySelector(`.arch-node[data-node-id="${nodeId}"]`);
+      if (el) el.classList.add("is-selected");
+
+      inspIconBox.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24">${ICONS[node.id] || ""}</svg>`;
+      inspTitle.textContent = node.name;
+      inspSub.textContent = node.region;
+
+      const rel = EDGES.filter(e => e.from === nodeId || e.to === nodeId);
+      const seen = new Set();
+      const chips = [];
+      rel.forEach(e => {
+        const otherId = e.from === nodeId ? e.to : e.from;
+        const sym = e.bidir ? "↔" : (e.from === nodeId ? "→" : "←");
+        const k = `${sym}:${otherId}`;
+        if (seen.has(k)) return;
+        seen.add(k);
+        const other = NODES.find(n => n.id === otherId);
+        chips.push(`<button type="button" class="jump-chip" data-jump-node="${otherId}">${sym} ${escapeHtml(other ? other.name : otherId)}</button>`);
+      });
+
+      inspBody.innerHTML = `
+        <div class="meta-grid">
+          <div class="meta-card">
+            <div class="meta-label">Execution Mode</div>
+            <div class="meta-val">${escapeHtml(node.mode)}</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-label">Latency / SLA</div>
+            <div class="meta-val" style="color:${node.accent};">${escapeHtml(node.sla)}</div>
+          </div>
+        </div>
+
+        <div class="insp-card">
+          <div class="insp-section-title">Plain-English Responsibility</div>
+          <p class="insp-prose">${escapeHtml(node.summary)}</p>
+        </div>
+
+        <div class="insp-card">
+          <div class="insp-section-title">Data Schema / Key &amp; Payload Notes</div>
+          <pre class="schema-pre">${escapeHtml(node.schema)}</pre>
+        </div>
+
+        <div class="rationale-box">
+          <strong>Architectural Rationale</strong>
+          ${escapeHtml(node.rationale)}
+        </div>
+
+        <div class="insp-card">
+          <div class="insp-section-title">Connected Components</div>
+          <div class="chip-row">${chips.join("")}</div>
+        </div>
+      `;
+
+      bindJumpChips();
+    }
+
+    function selectEdge(edgeId) {
+      const edge = EDGES.find(e => e.id === edgeId);
+      if (!edge) return;
+      ensureInspectorOpen();
+      selection = { kind: "edge", id: edgeId };
+      clearSelection();
+
+      const el = document.querySelector(`.arch-edge[data-edge-id="${edgeId}"]`);
+      if (el) el.classList.add("is-selected");
+
+      const fromN = NODES.find(n => n.id === edge.from);
+      const toN = NODES.find(n => n.id === edge.to);
+      const sym = edge.bidir ? "↔" : "→";
+
+      inspIconBox.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24">${ICONS.edge}</svg>`;
+      inspTitle.textContent = `${fromN.name} ${sym} ${toN.name}`;
+      inspSub.textContent = `Edge · "${edge.label}"`;
+
+      inspBody.innerHTML = `
+        <div class="meta-grid">
+          <div class="meta-card">
+            <div class="meta-label">Line Semantics</div>
+            <div class="meta-val" style="color:${edge.color};">${escapeHtml(edge.style.toUpperCase())}${edge.bidir ? " · BI-DIR" : ""}</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-label">Active Lenses</div>
+            <div class="meta-val">${escapeHtml(edge.lenses.join(", "))}</div>
+          </div>
+        </div>
+
+        <div class="insp-card">
+          <div class="insp-section-title">Flow Details</div>
+          <p class="insp-prose">${escapeHtml(edge.note)}</p>
+        </div>
+
+        <div class="insp-card">
+          <div class="insp-section-title">Endpoints</div>
+          <div class="chip-row">
+            <button type="button" class="jump-chip" data-jump-node="${fromN.id}">From: ${escapeHtml(fromN.name)}</button>
+            <button type="button" class="jump-chip" data-jump-node="${toN.id}">To: ${escapeHtml(toN.name)}</button>
+          </div>
+        </div>
+      `;
+
+      bindJumpChips();
+    }
+
+    function bindJumpChips() {
+      inspBody.querySelectorAll("[data-jump-node]").forEach(btn => {
+        btn.addEventListener("click", () => selectNode(btn.getAttribute("data-jump-node")));
+      });
+      inspBody.querySelectorAll("[data-jump-edge]").forEach(btn => {
+        btn.addEventListener("click", () => selectEdge(btn.getAttribute("data-jump-edge")));
+      });
+    }
+
+    /* =========================================================================
+       SMOOTH DRAG-TO-PAN, MOUSE-WHEEL ZOOM & AUTO-FIT ENGINE
+       ========================================================================= */
+    const svgViewport = document.getElementById("svgViewport");
+    const zoomReadout = document.getElementById("zoomReadout");
+    const VB_W = 2360;
+    const VB_H = 1150;
+
+    function applyTransform() {
+      viewportRoot.setAttribute(
+        "transform",
+        `translate(${viewState.tx.toFixed(1)}, ${viewState.ty.toFixed(1)}) scale(${viewState.scale.toFixed(3)})`
+      );
+      zoomReadout.textContent = `${Math.round(viewState.scale * 100)}%`;
+    }
+
+    function fitToScreen() {
+      viewState = { scale: 1, tx: 0, ty: 0 };
+      applyTransform();
+    }
+
+    function zoomCenter(factor) {
+      const next = Math.max(0.45, Math.min(2.8, viewState.scale * factor));
+      const cx = VB_W / 2;
+      const cy = VB_H / 2;
+      viewState.tx = cx - (cx - viewState.tx) * (next / viewState.scale);
+      viewState.ty = cy - (cy - viewState.ty) * (next / viewState.scale);
+      viewState.scale = next;
+      applyTransform();
+    }
+
+    function initPanAndZoom() {
+      let dragging = false;
+      let startX = 0, startY = 0, startTx = 0, startTy = 0;
+
+      function screenDeltaToSvg(dx, dy) {
+        const rect = blueprintSvg.getBoundingClientRect();
+        const ratio = Math.max(VB_W / Math.max(1, rect.width), VB_H / Math.max(1, rect.height));
+        return { x: dx * ratio, y: dy * ratio };
+      }
+
+      svgViewport.addEventListener("pointerdown", ev => {
+        if (ev.target.closest(".arch-node") || ev.target.closest(".arch-edge")) return;
+        dragging = true;
+        svgViewport.classList.add("is-panning");
+        svgViewport.setPointerCapture(ev.pointerId);
+        startX = ev.clientX;
+        startY = ev.clientY;
+        startTx = viewState.tx;
+        startTy = viewState.ty;
+      });
+
+      svgViewport.addEventListener("pointermove", ev => {
+        if (!dragging) return;
+        const d = screenDeltaToSvg(ev.clientX - startX, ev.clientY - startY);
+        viewState.tx = startTx + d.x;
+        viewState.ty = startTy + d.y;
+        applyTransform();
+      });
+
+      function stopDrag(ev) {
+        if (!dragging) return;
+        dragging = false;
+        svgViewport.classList.remove("is-panning");
+        try { svgViewport.releasePointerCapture(ev.pointerId); } catch (_e) {}
+      }
+
+      svgViewport.addEventListener("pointerup", stopDrag);
+      svgViewport.addEventListener("pointercancel", stopDrag);
+
+      svgViewport.addEventListener("wheel", ev => {
+        ev.preventDefault();
+        const factor = ev.deltaY < 0 ? 1.12 : 0.89;
+        const next = Math.max(0.45, Math.min(2.8, viewState.scale * factor));
+        const rect = blueprintSvg.getBoundingClientRect();
+        const px = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * VB_W;
+        const py = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * VB_H;
+        viewState.tx = px - (px - viewState.tx) * (next / viewState.scale);
+        viewState.ty = py - (py - viewState.ty) * (next / viewState.scale);
+        viewState.scale = next;
+        applyTransform();
+      }, { passive: false });
+    }
+
+    /* =========================================================================
+       ARCHIFY JSON MODAL (Copy + Download)
+       ========================================================================= */
+    const jsonModal = document.getElementById("jsonModal");
+    const jsonText = JSON.stringify(ARCHIFY_JSON, null, 2);
+
+    function openJsonModal() {
+      document.getElementById("jsonCode").textContent = jsonText;
+      jsonModal.classList.add("is-open");
+    }
+
+    function closeJsonModal() {
+      jsonModal.classList.remove("is-open");
+    }
+
+    function copyJson() {
+      const helper = document.getElementById("clipHelper");
+      const toast = document.getElementById("copyToast");
+      try {
+        helper.value = jsonText;
+        helper.select();
+        helper.setSelectionRange(0, jsonText.length);
+        const copied = document.execCommand("copy");
+        if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(jsonText);
+        }
+        toast.textContent = "Copied Archify JSON!";
+        toast.classList.add("is-visible");
+        setTimeout(() => toast.classList.remove("is-visible"), 2200);
+      } catch (_err) {
+        toast.textContent = "Select text manually to copy.";
+        toast.classList.add("is-visible");
+      }
+    }
+
+    function downloadJson() {
+      const blob = new Blob([jsonText], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "payment-security-end-to-end-blueprint.archify.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       INITIALIZATION
+       ========================================================================= */
+    function init() {
+      renderEdges();
+      renderNodes();
+      applyLens("all");
+      renderOverviewInspector();
+      fitToScreen();
+      initPanAndZoom();
+
+      // Flow Lens Pills
+      document.querySelectorAll(".lens-pill").forEach(btn => {
+        btn.addEventListener("click", () => applyLens(btn.getAttribute("data-lens")));
+      });
+
+      // Zoom Controls
+      document.getElementById("btnZoomIn").addEventListener("click", () => zoomCenter(1.2));
+      document.getElementById("btnZoomOut").addEventListener("click", () => zoomCenter(0.84));
+      document.getElementById("btnZoomFit").addEventListener("click", fitToScreen);
+
+      // Collapsible Inspector Drawer
+      document.getElementById("btnToggleInspector").addEventListener("click", ev => {
+        const collapsed = inspDrawer.classList.toggle("is-collapsed");
+        ev.currentTarget.textContent = collapsed ? "Show Inspector" : "Hide Inspector";
+      });
+
+      document.getElementById("btnResetInsp").addEventListener("click", renderOverviewInspector);
+      blueprintSvg.addEventListener("click", ev => {
+        if (!ev.target.closest(".arch-node") && !ev.target.closest(".arch-edge") && selection) {
+          renderOverviewInspector();
+        }
+      });
+
+      // Archify JSON Modal
+      document.getElementById("btnViewJson").addEventListener("click", openJsonModal);
+      document.getElementById("btnCloseJson").addEventListener("click", closeJsonModal);
+      document.getElementById("btnCopyJson").addEventListener("click", copyJson);
+      document.getElementById("btnDownloadJson").addEventListener("click", downloadJson);
+      jsonModal.addEventListener("click", ev => {
+        if (ev.target === jsonModal) closeJsonModal();
+      });
+
+      document.addEventListener("keydown", ev => {
+        if (ev.key === "Escape") {
+          if (jsonModal.classList.contains("is-open")) closeJsonModal();
+          else if (selection) renderOverviewInspector();
+        }
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
