@@ -27,7 +27,7 @@ guard:
 	@echo "==> [Guard] Scanning tracked files for secrets..."
 	@if [ -d .git ]; then \
 		FILES=$$(git ls-files); \
-		if echo "$$FILES" | grep -E '(^|/)\.env(\.|$)' | grep -v '\.env\.example$$' >/dev/null 2>&1; then \
+		if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$$' >/dev/null 2>&1; then \
 			echo "FAIL: Tracked .env file detected"; exit 1; \
 		fi; \
 		if git grep -nE 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[po]_[A-Za-z0-9]{36}' 2>/dev/null; then \
