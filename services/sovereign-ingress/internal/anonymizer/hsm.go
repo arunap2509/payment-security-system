@@ -9,6 +9,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/paymentcryptographydata"
 	pcptypes "github.com/aws/aws-sdk-go-v2/service/paymentcryptographydata/types"
+	"go.opentelemetry.io/otel"
 
 	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/constants"
 )
@@ -39,6 +40,9 @@ func NewFlociHSMTokenizer(client MacClient, keyARN string) *FlociHSMTokenizer {
 
 // TokenizeCard computes a key-versioned deterministic card_token without exposing key material.
 func (t *FlociHSMTokenizer) TokenizeCard(ctx context.Context, rawIdentifier string) (string, error) {
+	ctx, span := otel.Tracer(constants.TracerName).Start(ctx, "anonymizer.GenerateMac")
+	defer span.End()
+
 	hsmCtx, cancel := context.WithTimeout(ctx, constants.DefaultFlociTimeout)
 	defer cancel()
 

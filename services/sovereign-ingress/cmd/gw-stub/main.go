@@ -5,14 +5,18 @@ import (
 	"log"
 	"net"
 	"os"
-	"strconv"
+	"os/signal"
 	"sync"
+	"syscall"
 	"time"
 
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 
 	sovereignv1 "github.com/arunap2509/payment-security-system/services/sovereign-ingress/gen/go/sovereign/v1"
+	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/config"
 	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/constants"
+	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/telemetry"
 )
 
 type cardEntry struct {
@@ -55,31 +59,48 @@ func (s *gatewayStubServer) AuthorizeTransaction(_ context.Context, _ *sovereign
 }
 
 func main() {
-	addr := os.Getenv("GW_STUB_ADDR")
-	if addr == "" {
-		addr = ":9090"
-	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 
-	var delay time.Duration
-	if msStr := os.Getenv("STUB_DELAY_MS"); msStr != "" {
-		if ms, err := strconv.Atoi(msStr); err == nil && ms > 0 {
-			delay = time.Duration(ms) * time.Millisecond
-		}
-	}
+	cfg := config.Load()
 
-	lis, err := net.Listen("tcp", addr)
+	shutdownTracer, err := telemetry.InitTracer(ctx, constants.ServiceNameGWStub, cfg.OTLPEndpoint)
 	if err != nil {
-		log.Fatalf("listen %s: %v", addr, err)
+		log.Fatalf("init tracer: %v", err)
+	}
+	defer func() {
+		sCtx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
+		defer cancel()
+		_ = shutdownTracer(sCtx)
+	}()
+
+	lis, err := net.Listen("tcp", cfg.StubAddr)
+	if err != nil {
+		log.Fatalf("listen %s: %v", cfg.StubAddr, err)
 	}
 
-	srv := grpc.NewServer()
+	srv := grpc.NewServer(grpc.StatsHandler(otelgrpc.NewServerHandler()))
 	sovereignv1.RegisterGlobalGatewayStubServer(srv, &gatewayStubServer{
 		cards: make(map[string]cardEntry),
-		delay: delay,
+		delay: cfg.StubDelay,
 	})
 
-	log.Printf("gw-stub listening on %s (delay=%s)", addr, delay)
-	if err := srv.Serve(lis); err != nil {
-		log.Fatalf("serve gw-stub: %v", err)
+	errCh := make(chan error, 1)
+	go func() {
+		log.Printf("gw-stub listening on %s (delay=%s)", cfg.StubAddr, cfg.StubDelay)
+		if err := srv.Serve(lis); err != nil {
+			errCh <- err
+		}
+		close(errCh)
+	}()
+
+	select {
+	case err := <-errCh:
+		if err != nil {
+			log.Fatalf("serve gw-stub: %v", err)
+		}
+	case <-ctx.Done():
+		log.Println("shutting down gw-stub gracefully...")
+		srv.GracefulStop()
 	}
 }

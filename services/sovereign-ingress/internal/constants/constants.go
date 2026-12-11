@@ -42,6 +42,18 @@ const (
 	DefaultDownstreamTimeout = 290 * time.Millisecond
 	IngressSLACap            = 400 * time.Millisecond
 	ControlPlaneSLACap       = 2 * time.Second
+
+	// OpenTelemetry service names & safe span attribute keys (Zero-PII)
+	ServiceNameIngress = "sovereign-ingress"
+	ServiceNameGWStub  = "gw-stub"
+	TracerName         = "github.com/arunap2509/payment-security-system/services/sovereign-ingress"
+	AttrTxID           = "payment.tx_id"
+	AttrCardToken      = "payment.card_token"
+	AttrChannel        = "payment.channel"
+	AttrCurrency       = "payment.currency"
+	AttrHomeRegion     = "payment.home_region"
+	AttrVerdict        = "payment.verdict"
+	AttrFailOpen       = "payment.fail_open"
 )
 
 // FailOpenCapsMinor defines per-currency minor-unit ceilings for POS stand-in approval.

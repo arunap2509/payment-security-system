@@ -8,6 +8,8 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
+
+	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/config"
 )
 
 func main() {
@@ -16,17 +18,11 @@ func main() {
 		cmd = os.Args[1]
 	}
 
-	dsn := os.Getenv("DATABASE_URL")
-	if dsn == "" {
-		dsn = "postgres://sovereign:sovereign_dev@localhost:5432/pii_vault?sslmode=disable"
+	cfg := config.Load()
+	if err := cfg.ValidateMigrate(); err != nil {
+		log.Fatal(err)
 	}
-
-	migrationsDir := os.Getenv("MIGRATIONS_DIR")
-	if migrationsDir == "" {
-		migrationsDir = "../../infra/migrations"
-	}
-
-	db, err := sql.Open("pgx", dsn)
+	db, err := sql.Open("pgx", cfg.DatabaseURL)
 	if err != nil {
 		log.Fatalf("open db: %v", err)
 	}
@@ -38,15 +34,15 @@ func main() {
 
 	switch cmd {
 	case "up":
-		if err := goose.Up(db, migrationsDir); err != nil {
+		if err := goose.Up(db, cfg.MigrationsDir); err != nil {
 			log.Fatalf("goose up: %v", err)
 		}
 	case "down":
-		if err := goose.Down(db, migrationsDir); err != nil {
+		if err := goose.Down(db, cfg.MigrationsDir); err != nil {
 			log.Fatalf("goose down: %v", err)
 		}
 	case "status":
-		if err := goose.Status(db, migrationsDir); err != nil {
+		if err := goose.Status(db, cfg.MigrationsDir); err != nil {
 			log.Fatalf("goose status: %v", err)
 		}
 	default:

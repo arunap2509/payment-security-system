@@ -72,7 +72,7 @@ infra-bootstrap: infra-up
 	./infra/scripts/bootstrap-floci.sh
 
 migrate-up:
-	cd services/sovereign-ingress && go run ./cmd/migrate up
+	cd services/sovereign-ingress && MIGRATIONS_DIR=$(CURDIR)/infra/migrations go run ./cmd/migrate up
 
 migrate-status:
-	cd services/sovereign-ingress && go run ./cmd/migrate status
+	cd services/sovereign-ingress && MIGRATIONS_DIR=$(CURDIR)/infra/migrations go run ./cmd/migrate status

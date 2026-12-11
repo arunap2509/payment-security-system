@@ -116,6 +116,8 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
 * `services/sovereign-ingress/go.sum` *(generated)*
 * `services/sovereign-ingress/gen/go/sovereign/v1/*.pb.go` *(generated via `protoc`)*
 * `services/sovereign-ingress/internal/constants/constants.go` *(new)*
+* `services/sovereign-ingress/internal/config/config.go` *(new)*
+* `services/sovereign-ingress/internal/app/deps.go` *(new)*
 * `services/sovereign-ingress/internal/redact/redact.go` *(new)*
 * `services/sovereign-ingress/internal/redact/redact_test.go` *(new)*
 * `services/sovereign-ingress/internal/telemetry/otel.go` *(new)*
@@ -123,8 +125,10 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
 * `services/sovereign-ingress/internal/vault/postgres_test.go` *(new)*
 * `services/sovereign-ingress/internal/anonymizer/hsm.go` *(new)*
 * `services/sovereign-ingress/internal/anonymizer/hsm_test.go` *(new)*
-* `services/sovereign-ingress/internal/collector/handler.go` *(new)*
-* `services/sovereign-ingress/internal/collector/handler_test.go` *(new)*
+* `services/sovereign-ingress/internal/collector/models.go` *(new)*
+* `services/sovereign-ingress/internal/collector/router.go` *(new)*
+* `services/sovereign-ingress/internal/collector/enroll.go` *(new)*
+* `services/sovereign-ingress/internal/collector/enroll_test.go` *(new)*
 * `services/sovereign-ingress/cmd/sovereign-ingress/main.go` *(new)*
 * `services/sovereign-ingress/cmd/gw-stub/main.go` *(new)*
 * `services/sovereign-ingress/cmd/migrate/main.go` *(new — `goose/v3` runner)*
