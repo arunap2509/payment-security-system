@@ -3,7 +3,7 @@
 > **Status:** Approved (EGM Stage 7 & Stage 9 PASS — Ready for Implementation)  
 > **Blueprint Region:** Region 1 — Sovereign In-Country Boundary (`GDPR / DPDP / RBI — PII Never Leaves`)  
 > **Target Edges:** `e1` (`client-pos <-> event-collector`), `e2` (`event-collector <-> anonymizer`), `e3` (`anonymizer -> pii-vault` on `/enroll` only), `e4` (`anonymizer <-> global-api-gw` stub)  
-> **Tech Stack Alignment:** Supersedes `final-blueprint.json` node subtitles for `anonymizer` (`< 1ms RAM Crypto` → `1–3ms Floci GenerateMac RPC`) and `pii-vault` (`Sovereign Encrypted KV` → `PostgreSQL 19 + Floci KMS`), per [PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](../../PHASE_1_TECH_STACK_AND_ARCHITECTURE.md).
+> **Tech Stack Alignment:** Supersedes `docs/final-blueprint.json` node subtitles for `anonymizer` (`< 1ms RAM Crypto` → `1–3ms Floci GenerateMac RPC`) and `pii-vault` (`Sovereign Encrypted KV` → `PostgreSQL 19 + Floci KMS`), per [docs/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](../../../docs/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md).
 
 ---
 

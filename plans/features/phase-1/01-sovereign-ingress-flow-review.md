@@ -2,7 +2,7 @@
 
 > **Target Document:** [01-sovereign-ingress-flow.md](01-sovereign-ingress-flow.md)  
 > **Semantic Split Evaluated:** `FeatureRange` (lines 1–108) | `DetailedRange` (lines 109–116)  
-> **Goldfish Context Used:** [final-blueprint.json](../../final-blueprint.json), [PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](../../PHASE_1_TECH_STACK_AND_ARCHITECTURE.md) *(withheld from Stage 6)*
+> **Goldfish Context Used:** [docs/final-blueprint.json](../../../docs/final-blueprint.json), [docs/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](../../../docs/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md) *(withheld from Stage 6)*
 
 ---
 

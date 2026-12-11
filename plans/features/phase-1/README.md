@@ -1,7 +1,7 @@
 # Phase 1: Real-Time Fast-Path & Sovereign Foundation — Feature Index
 
-> **Master Blueprint:** [final-blueprint.json](../../final-blueprint.json)  
-> **Phase 1 Tech Stack:** [PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](../../PHASE_1_TECH_STACK_AND_ARCHITECTURE.md)
+> **Master Blueprint:** [docs/final-blueprint.json](../../../docs/final-blueprint.json)  
+> **Phase 1 Tech Stack:** [docs/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](../../../docs/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md)
 
 This directory breaks Phase 1 into self-contained, reviewable feature specifications so work can span independent sessions and pass **Elephant-Goldfish Model (EGM)** reviews (`egm-review`).
 

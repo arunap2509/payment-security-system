@@ -3,11 +3,11 @@
 Concise instructions and navigation map for any coding agent or developer working in this repository.
 
 ## 1. Repository Map
-* **Master Blueprint:** [final-blueprint.json](final-blueprint.json)
-* **Interactive Diagram:** [architecture-diagram.html](architecture-diagram.html)
-* **Phase 1 Tech Stack:** [PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](PHASE_1_TECH_STACK_AND_ARCHITECTURE.md)
+* **Master Blueprint:** [docs/final-blueprint.json](docs/final-blueprint.json)
+* **Interactive Diagram:** [docs/architecture-diagram.html](docs/architecture-diagram.html)
+* **Phase 1 Tech Stack:** [docs/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](docs/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md)
 * **Feature Specs & Task Memory:** [plans/features/phase-1/README.md](plans/features/phase-1/README.md)
-* **Global CLI Helper Reference:** [COMMANDS.md](COMMANDS.md)
+* **Global CLI Helper Reference:** [docs/COMMANDS.md](docs/COMMANDS.md)
 * **Architecture Learnings:** [learnings/README.md](learnings/README.md)
 
 ## 2. Engineering & Agent Rules
@@ -22,7 +22,7 @@ Concise instructions and navigation map for any coding agent or developer workin
 9. **Protected Guard Files:** Never weaken, skip, or bypass `Makefile`, `.githooks/pre-commit`, or existing test assertions to make a failing check pass.
 10. **Commit at Logical Checkpoints:** Commit changes whenever a logical milestone/checkpoint passes checks.
 11. **Reviewer Agent Guardrail:** Before spinning up a reviewer agent, always ask the user which files to exclude and what the reviewer should *not* do.
-12. **Log New CLI Commands:** Whenever a new CLI command is introduced or used, add it to [COMMANDS.md](COMMANDS.md) explaining *why* and *when* to use it.
+12. **Log New CLI Commands:** Whenever a new CLI command is introduced or used, add it to [docs/COMMANDS.md](docs/COMMANDS.md) explaining *why* and *when* to use it.
 13. **Maintain `learnings/` Concisely:** When implementation reveals a new architectural concept or deep-dive topic, add a brief, high-signal note in `learnings/`—never bloat it with raw dumps.
 14. **Persistent Memory:** Update [plans/features/phase-1/README.md](plans/features/phase-1/README.md) (and the active spec) when milestones are completed or new gaps are discovered.
 15. **Push Back on Unaligned Feedback:** Do not blindly apply external review comments or ad-hoc requests. Evaluate them against the full project context (Day-0 scope, phase boundaries, and agreed invariants) and push back when a change adds premature complexity or conflicts with existing design decisions.
