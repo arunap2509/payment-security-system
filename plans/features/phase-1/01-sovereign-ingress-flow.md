@@ -144,7 +144,7 @@ All Phase 1 Flow 1 code and infrastructure files live strictly within these path
    -- +goose Up
    CREATE TABLE IF NOT EXISTS pii_identities (
        account_token VARCHAR(64) PRIMARY KEY,
-       card_token    VARCHAR(68) UNIQUE NOT NULL,
+       card_token    VARCHAR(128) UNIQUE NOT NULL,
        home_region   VARCHAR(8)  NOT NULL,
        kms_key_id    VARCHAR(128) NOT NULL,
        encrypted_dek BYTEA       NOT NULL,

@@ -1,0 +1,52 @@
+package constants
+
+import "time"
+
+const (
+	// Payment channels
+	ChannelPOS  = "POS"
+	ChannelECOM = "ECOM"
+
+	// Default regional metadata
+	DefaultHomeRegion = "IN"
+
+	// Token prefixes
+	TokenPrefixAccount = "acct_"
+	TokenPrefixCardV1  = "crd_v1_"
+
+	// Statuses and verdicts
+	StatusEnrolled               = "ENROLLED"
+	StatusRegistered             = "REGISTERED"
+	VerdictApprove               = "APPROVE"
+	VerdictApproveDegraded       = "APPROVE_DEGRADED"
+	VerdictDeclineTimeout        = "DECLINE_TIMEOUT"
+	VerdictDeclineHSMUnavailable = "DECLINE_HSM_UNAVAILABLE"
+
+	// Error codes
+	ErrInvalidRequest   = "INVALID_REQUEST"
+	ErrHSMUnavailable   = "HSM_UNAVAILABLE"
+	ErrVaultUnavailable = "VAULT_UNAVAILABLE"
+	ErrGatewayError     = "GATEWAY_UNAVAILABLE"
+
+	// Cryptography & redaction
+	RedactedMask      = "[REDACTED]"
+	KMSKeySpecAES256  = "AES_256"
+	MacAlgorithmHMAC  = "HMAC"
+	MinCardNumberLen  = 12
+	MaxCardNumberLen  = 19
+	AESGCMNonceBytes  = 12
+	EnrollStatusReady = "ENROLLED"
+
+	// Timeouts & SLA budgets
+	DefaultFlociTimeout      = 100 * time.Millisecond
+	DefaultDownstreamTimeout = 290 * time.Millisecond
+	IngressSLACap            = 400 * time.Millisecond
+	ControlPlaneSLACap       = 2 * time.Second
+)
+
+// FailOpenCapsMinor defines per-currency minor-unit ceilings for POS stand-in approval.
+var FailOpenCapsMinor = map[string]int64{
+	"USD": 10000,
+	"INR": 850000,
+	"EUR": 9200,
+}

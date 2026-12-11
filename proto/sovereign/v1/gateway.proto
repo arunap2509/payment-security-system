@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package sovereign.v1;
+
+option go_package = "github.com/arunap2509/payment-security-system/services/sovereign-ingress/gen/go/sovereign/v1;sovereignv1";
+
+service GlobalGatewayStub {
+  rpc RegisterCardToken(RegisterCardTokenRequest) returns (RegisterCardTokenResponse);
+  rpc AuthorizeTransaction(AuthorizeTransactionRequest) returns (AuthorizeTransactionResponse);
+}
+
+message RegisterCardTokenRequest {
+  string card_token = 1;
+  string account_token = 2;
+  string home_region = 3;
+}
+
+message RegisterCardTokenResponse {
+  bool registered = 1;
+  string status = 2;
+}
+
+message AuthorizeTransactionRequest {
+  string tx_id = 1;
+  string card_token = 2;
+  int64 amount_minor = 3;
+  string currency = 4;
+  string merchant_id = 5;
+  string mcc = 6;
+  double geo_lat = 7;
+  double geo_lon = 8;
+  string channel = 9;
+  string home_region = 10;
+}
+
+message AuthorizeTransactionResponse {
+  string verdict = 1;
+  int32 risk_score = 2;
+}

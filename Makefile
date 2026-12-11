@@ -1,4 +1,4 @@
-.PHONY: guard test test-unit test-integration check fmt hooks infra-up infra-down infra-bootstrap
+.PHONY: guard test test-unit test-integration check fmt hooks infra-up infra-down infra-bootstrap migrate-up migrate-status
 
 GO_MODS := $(wildcard services/*/go.mod)
 
@@ -70,3 +70,9 @@ infra-down:
 
 infra-bootstrap: infra-up
 	./infra/scripts/bootstrap-floci.sh
+
+migrate-up:
+	cd services/sovereign-ingress && go run ./cmd/migrate up
+
+migrate-status:
+	cd services/sovereign-ingress && go run ./cmd/migrate status

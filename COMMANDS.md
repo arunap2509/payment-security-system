@@ -15,3 +15,5 @@ Reference of CLI commands used in this repository—why each exists and when to 
 | `make infra-up` | Starts local Floci, PostgreSQL 19, and Jaeger v2 containers via `infra/docker-compose.yml`. | Before running migrations, bootstrap, or local services. |
 | `make infra-bootstrap` | Starts infra and idempotently provisions Floci KMS + Payment Cryptography keys into `.env.local`. | On first local setup or after wiping containers. |
 | `make infra-down` | Stops and removes local infra containers. | When shutting down local dev environment. |
+| `make migrate-up` | Applies pending Goose SQL migrations (`infra/migrations/`) to PostgreSQL 19. | Once after `make infra-up` or when adding a new migration file. |
+| `make migrate-status` | Displays applied vs. pending Goose migrations in PostgreSQL 19. | When verifying schema state before starting services. |
