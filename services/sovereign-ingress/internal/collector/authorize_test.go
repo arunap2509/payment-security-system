@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -159,6 +160,45 @@ func TestHandleAuthorize(t *testing.T) {
 		h.HandleAuthorize(rec4, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(unknownCurr)))
 		if rec4.Code != http.StatusGatewayTimeout {
 			t.Fatalf("unknown currency status = %d, want 504", rec4.Code)
+		}
+	})
+
+	t.Run("non-ASCII Unicode digits in card_number return 400", func(t *testing.T) {
+		h := NewHandler(&stubTokenizer{token: "crd_v1_abc"}, &stubVault{}, &stubAuthGateway{}, constants.DefaultHomeRegion)
+		body := `{"tx_id":"` + validTxID + `","card_number":"१२३४५६","amount_minor":5000,"currency":"USD","merchant_id":"mrc_1","channel":"POS"}`
+		rec := httptest.NewRecorder()
+		h.HandleAuthorize(rec, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(body)))
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("status = %d, want 400", rec.Code)
+		}
+	})
+
+	t.Run("oversized body returns 413 and trailing JSON returns 400", func(t *testing.T) {
+		h := NewHandler(&stubTokenizer{token: "crd_v1_abc"}, &stubVault{}, &stubAuthGateway{}, constants.DefaultHomeRegion)
+		oversized := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":5000,"currency":"USD","merchant_id":"` + strings.Repeat("m", 70*1024) + `","channel":"POS"}`
+		rec1 := httptest.NewRecorder()
+		h.HandleAuthorize(rec1, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(oversized)))
+		if rec1.Code != http.StatusRequestEntityTooLarge {
+			t.Fatalf("oversized status = %d, want 413", rec1.Code)
+		}
+
+		trailing := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":5000,"currency":"USD","merchant_id":"mrc_1","channel":"POS"}{"x":1}`
+		rec2 := httptest.NewRecorder()
+		h.HandleAuthorize(rec2, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(trailing)))
+		if rec2.Code != http.StatusBadRequest {
+			t.Fatalf("trailing json status = %d, want 400", rec2.Code)
+		}
+	})
+
+	t.Run("client disconnect returns 499 instead of 503 gateway error", func(t *testing.T) {
+		gw := &stubAuthGateway{err: status.Error(codes.Canceled, "context canceled")}
+		h := NewHandler(&stubTokenizer{token: "crd_v1_abc"}, &stubVault{}, gw, constants.DefaultHomeRegion)
+
+		body := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":5000,"currency":"USD","merchant_id":"mrc_1","channel":"POS"}`
+		rec := httptest.NewRecorder()
+		h.HandleAuthorize(rec, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(body)))
+		if rec.Code != constants.StatusClientClosedRequest {
+			t.Fatalf("client cancel status = %d, want %d", rec.Code, constants.StatusClientClosedRequest)
 		}
 	})
 }

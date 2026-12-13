@@ -3,6 +3,7 @@ package vault
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"testing"
 
@@ -11,8 +12,86 @@ import (
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/kms"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/redact"
 )
+
+type stubNoRowsRow struct{}
+
+func (stubNoRowsRow) Scan(_ ...any) error { return pgx.ErrNoRows }
+
+type stubNoRowsDB struct{}
+
+func (stubNoRowsDB) QueryRow(_ context.Context, _ string, _ ...any) pgx.Row {
+	return stubNoRowsRow{}
+}
+
+func TestGetByAccountTokenTranslatesNotFound(t *testing.T) {
+	v := &PostgresVault{pool: stubNoRowsDB{}}
+	_, err := v.GetByAccountToken(context.Background(), "acct_missing")
+	if !errors.Is(err, ErrNotFound) {
+		t.Fatalf("err = %v, want errors.Is(err, ErrNotFound)", err)
+	}
+	if errors.Is(err, pgx.ErrNoRows) {
+		t.Fatalf("expected pgx.ErrNoRows to be translated, not leaked")
+	}
+}
+
+func TestAESGCMAADPreventsRowSwapping(t *testing.T) {
+	key := make([]byte, 32)
+	for i := range key {
+		key[i] = byte(i + 1)
+	}
+	plaintext := []byte(`{"holder_name":"Alice","pan_last4":"1111"}`)
+
+	nonce, ciphertext, err := encryptAESGCM(key, plaintext, []byte("acct_alice"))
+	if err != nil {
+		t.Fatalf("encryptAESGCM: %v", err)
+	}
+
+	got, err := decryptAESGCM(key, nonce, ciphertext, []byte("acct_alice"))
+	if err != nil {
+		t.Fatalf("decryptAESGCM same AAD: %v", err)
+	}
+	if !bytes.Equal(got, plaintext) {
+		t.Fatalf("plaintext mismatch: got %q, want %q", got, plaintext)
+	}
+
+	if _, err := decryptAESGCM(key, nonce, ciphertext, []byte("acct_bob")); err == nil {
+		t.Fatal("expected decryptAESGCM to fail when AAD does not match (row-swapping)")
+	}
+}
+
+func TestIdentityTypesKeepRedactedPII(t *testing.T) {
+	in := IdentityInput{
+		AccountToken:   "acct_123",
+		CardToken:      "crd_v1_abc",
+		HomeRegion:     "IN",
+		HolderName:     redact.RedactedString("Alice"),
+		PhoneE164:      redact.RedactedString("+919876543210"),
+		Email:          redact.RedactedString("alice@example.com"),
+		FCMDeviceToken: redact.RedactedString("fcm_secret"),
+		PANLast4:       "1111",
+	}
+	if in.HolderName.String() != "[REDACTED]" {
+		t.Fatalf("expected redacted HolderName, got %q", in.HolderName.String())
+	}
+
+	out := IdentityOutput{
+		AccountToken:   "acct_123",
+		HomeRegion:     "IN",
+		HolderName:     redact.RedactedString("Alice"),
+		PhoneE164:      redact.RedactedString("+919876543210"),
+		Email:          redact.RedactedString("alice@example.com"),
+		FCMDeviceToken: redact.RedactedString("fcm_secret"),
+		PANLast4:       "1111",
+	}
+	if out.PhoneE164.String() != "[REDACTED]" || out.Email.String() != "[REDACTED]" {
+		t.Fatalf("expected IdentityOutput PII fields to remain redacted")
+	}
+}
 
 func TestPostgresVaultUpsertAndDecrypt(t *testing.T) {
 	if testing.Short() {
@@ -61,10 +140,10 @@ func TestPostgresVaultUpsertAndDecrypt(t *testing.T) {
 		AccountToken:   acct1,
 		CardToken:      cardTok,
 		HomeRegion:     "IN",
-		HolderName:     "Arun",
-		PhoneE164:      "+919876543210",
-		Email:          "arun@example.com",
-		FCMDeviceToken: "fcm_tok_1",
+		HolderName:     redact.RedactedString("Arun"),
+		PhoneE164:      redact.RedactedString("+919876543210"),
+		Email:          redact.RedactedString("arun@example.com"),
+		FCMDeviceToken: redact.RedactedString("fcm_tok_1"),
 		PANLast4:       "1111",
 	})
 	if err != nil {
@@ -88,9 +167,9 @@ func TestPostgresVaultUpsertAndDecrypt(t *testing.T) {
 		AccountToken: "acct_" + uuid.NewString(),
 		CardToken:    cardTok,
 		HomeRegion:   "IN",
-		HolderName:   "Arun",
-		PhoneE164:    "+919876543210",
-		Email:        "arun@example.com",
+		HolderName:   redact.RedactedString("Arun"),
+		PhoneE164:    redact.RedactedString("+919876543210"),
+		Email:        redact.RedactedString("arun@example.com"),
 		PANLast4:     "1111",
 	})
 	if err != nil {
@@ -105,7 +184,7 @@ func TestPostgresVaultUpsertAndDecrypt(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetByAccountToken: %v", err)
 	}
-	if out.PhoneE164 != "+919876543210" || out.HolderName != "Arun" || out.PANLast4 != "1111" {
+	if out.PhoneE164.Expose() != "+919876543210" || out.HolderName.Expose() != "Arun" || out.PANLast4 != "1111" {
 		t.Fatalf("unexpected decrypted output: %+v", out)
 	}
 }

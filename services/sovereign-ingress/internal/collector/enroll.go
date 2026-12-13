@@ -3,10 +3,12 @@ package collector
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"io"
 	"log/slog"
 	"net/http"
+	"reflect"
 	"strings"
-	"unicode"
 
 	"github.com/google/uuid"
 	"google.golang.org/grpc"
@@ -14,8 +16,14 @@ import (
 	sovereignv1 "github.com/arunap2509/payment-security-system/services/sovereign-ingress/gen/go/sovereign/v1"
 	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/anonymizer"
 	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/constants"
+	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/redact"
 	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/vault"
 )
+
+// IdentityUpserter is the consumer-defined least-privilege vault contract for ingress (write-only, never decrypts PII).
+type IdentityUpserter interface {
+	Upsert(ctx context.Context, rec vault.IdentityInput) (string, error)
+}
 
 // GatewayClient abstracts the Region 2 gRPC boundary (e4).
 type GatewayClient interface {
@@ -26,13 +34,17 @@ type GatewayClient interface {
 // Handler serves sovereign ingress HTTP endpoints.
 type Handler struct {
 	tokenizer  anonymizer.Tokenizer
-	vault      vault.Repository
+	vault      IdentityUpserter
 	gateway    GatewayClient
 	homeRegion string
+	enrollSem  chan struct{}
 }
 
 // NewHandler constructs a Handler wired to an HSM tokenizer, PII vault, and e4 gateway client.
-func NewHandler(tokenizer anonymizer.Tokenizer, v vault.Repository, gw GatewayClient, homeRegion string) *Handler {
+func NewHandler(tokenizer anonymizer.Tokenizer, v IdentityUpserter, gw GatewayClient, homeRegion string) *Handler {
+	if isNilInterface(tokenizer) || isNilInterface(v) || isNilInterface(gw) {
+		panic("collector.NewHandler: tokenizer, vault, and gateway must be non-nil")
+	}
 	if homeRegion == "" {
 		homeRegion = constants.DefaultHomeRegion
 	}
@@ -41,14 +53,25 @@ func NewHandler(tokenizer anonymizer.Tokenizer, v vault.Repository, gw GatewayCl
 		vault:      v,
 		gateway:    gw,
 		homeRegion: homeRegion,
+		enrollSem:  make(chan struct{}, constants.DefaultEnrollMaxConcurrency),
 	}
 }
 
 // HandleEnroll processes POST /v1/enroll (Control Plane).
 func (h *Handler) HandleEnroll(w http.ResponseWriter, r *http.Request) {
+	select {
+	case h.enrollSem <- struct{}{}:
+		defer func() { <-h.enrollSem }()
+	default:
+		writeJSON(w, http.StatusServiceUnavailable, ErrorResponse{
+			Error:   constants.ErrServiceBusy,
+			Message: "enrollment capacity saturated",
+		})
+		return
+	}
+
 	var req EnrollRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, ErrorResponse{Error: constants.ErrInvalidRequest, Message: "invalid json body"})
+	if !decodeJSONBody(w, r, &req) {
 		return
 	}
 
@@ -78,10 +101,10 @@ func (h *Handler) HandleEnroll(w http.ResponseWriter, r *http.Request) {
 		AccountToken:   candidateAccount,
 		CardToken:      cardToken,
 		HomeRegion:     region,
-		HolderName:     strings.TrimSpace(req.HolderName.Expose()),
-		PhoneE164:      strings.TrimSpace(req.PhoneE164.Expose()),
-		Email:          strings.TrimSpace(req.Email.Expose()),
-		FCMDeviceToken: strings.TrimSpace(req.FCMDeviceToken.Expose()),
+		HolderName:     redact.RedactedString(strings.TrimSpace(req.HolderName.Expose())),
+		PhoneE164:      redact.RedactedString(strings.TrimSpace(req.PhoneE164.Expose())),
+		Email:          redact.RedactedString(strings.TrimSpace(req.Email.Expose())),
+		FCMDeviceToken: redact.RedactedString(strings.TrimSpace(req.FCMDeviceToken.Expose())),
 		PANLast4:       rawCard[len(rawCard)-4:],
 	})
 	if err != nil {
@@ -123,12 +146,51 @@ func validateEnroll(req EnrollRequest, rawCard string) string {
 	if len(rawCard) < constants.MinCardNumberLen || len(rawCard) > constants.MaxCardNumberLen {
 		return "card_number must be 12-19 digits"
 	}
-	for _, ch := range rawCard {
-		if !unicode.IsDigit(ch) {
-			return "card_number must contain digits only"
-		}
+	if !isASCIIDigits(rawCard) {
+		return "card_number must contain ASCII digits only"
 	}
 	return ""
+}
+
+func isASCIIDigits(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst any) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, constants.MaxRequestBodyBytes)
+	dec := json.NewDecoder(r.Body)
+	if err := dec.Decode(dst); err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeJSON(w, http.StatusRequestEntityTooLarge, ErrorResponse{Error: constants.ErrInvalidRequest, Message: "request body too large"})
+			return false
+		}
+		writeJSON(w, http.StatusBadRequest, ErrorResponse{Error: constants.ErrInvalidRequest, Message: "invalid json body"})
+		return false
+	}
+	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
+		writeJSON(w, http.StatusBadRequest, ErrorResponse{Error: constants.ErrInvalidRequest, Message: "unexpected trailing json data"})
+		return false
+	}
+	return true
+}
+
+func isNilInterface(v any) bool {
+	if v == nil {
+		return true
+	}
+	rv := reflect.ValueOf(v)
+	switch rv.Kind() {
+	case reflect.Ptr, reflect.Interface, reflect.Slice, reflect.Map, reflect.Func, reflect.Chan:
+		return rv.IsNil()
+	default:
+		return false
+	}
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

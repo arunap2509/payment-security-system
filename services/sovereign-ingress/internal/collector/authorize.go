@@ -2,12 +2,10 @@ package collector
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
-	"unicode"
 
 	"github.com/google/uuid"
 	"go.opentelemetry.io/otel/attribute"
@@ -22,8 +20,7 @@ import (
 // HandleAuthorize processes POST /v1/payments/authorize (Data Plane — zero PII vault calls).
 func (h *Handler) HandleAuthorize(w http.ResponseWriter, r *http.Request) {
 	var req AuthorizeRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, ErrorResponse{Error: constants.ErrInvalidRequest, Message: "invalid json body"})
+	if !decodeJSONBody(w, r, &req) {
 		return
 	}
 
@@ -71,6 +68,11 @@ func (h *Handler) HandleAuthorize(w http.ResponseWriter, r *http.Request) {
 		HomeRegion:  h.homeRegion,
 	})
 	if err != nil {
+		if isCanceled(err) {
+			slog.Warn("gateway authorize canceled by client", "tx_id", req.TxID)
+			writeJSON(w, constants.StatusClientClosedRequest, ErrorResponse{Error: constants.ErrRequestCanceled})
+			return
+		}
 		if isTimeoutOrUnavailable(err) {
 			if canFailOpenPOS(channel, currency, req.AmountMinor) {
 				span.SetAttributes(
@@ -131,10 +133,8 @@ func validateAuthorize(req AuthorizeRequest) (string, string) {
 		if len(rawCard) < constants.MinCardNumberLen || len(rawCard) > constants.MaxCardNumberLen {
 			return "", "card_number must be 12-19 digits"
 		}
-		for _, ch := range rawCard {
-			if !unicode.IsDigit(ch) {
-				return "", "card_number must contain digits only"
-			}
+		if !isASCIIDigits(rawCard) {
+			return "", "card_number must contain ASCII digits only"
 		}
 		rawIdentifier = rawCard
 	}
@@ -165,6 +165,14 @@ func canFailOpenPOS(channel, currency string, amountMinor int64) bool {
 		return false
 	}
 	return amountMinor < capMinor
+}
+
+func isCanceled(err error) bool {
+	if errors.Is(err, context.Canceled) {
+		return true
+	}
+	st, ok := status.FromError(err)
+	return ok && st.Code() == codes.Canceled
 }
 
 func isTimeoutOrUnavailable(err error) bool {

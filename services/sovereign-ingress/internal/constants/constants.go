@@ -22,11 +22,16 @@ const (
 	VerdictDeclineTimeout        = "DECLINE_TIMEOUT"
 	VerdictDeclineHSMUnavailable = "DECLINE_HSM_UNAVAILABLE"
 
-	// Error codes
-	ErrInvalidRequest   = "INVALID_REQUEST"
-	ErrHSMUnavailable   = "HSM_UNAVAILABLE"
-	ErrVaultUnavailable = "VAULT_UNAVAILABLE"
-	ErrGatewayError     = "GATEWAY_UNAVAILABLE"
+	// Error codes & HTTP limits
+	ErrInvalidRequest                 = "INVALID_REQUEST"
+	ErrHSMUnavailable                 = "HSM_UNAVAILABLE"
+	ErrVaultUnavailable               = "VAULT_UNAVAILABLE"
+	ErrGatewayError                   = "GATEWAY_UNAVAILABLE"
+	ErrRequestCanceled                = "REQUEST_CANCELED"
+	ErrServiceBusy                    = "SERVICE_BUSY"
+	StatusClientClosedRequest         = 499
+	MaxRequestBodyBytes         int64 = 64 << 10
+	DefaultEnrollMaxConcurrency       = 64
 
 	// Cryptography & redaction
 	RedactedMask      = "[REDACTED]"
@@ -42,6 +47,7 @@ const (
 	DefaultDownstreamTimeout = 290 * time.Millisecond
 	IngressSLACap            = 400 * time.Millisecond
 	ControlPlaneSLACap       = 2 * time.Second
+	HTTPReadHeaderTimeout    = 5 * time.Second
 
 	// OpenTelemetry service names & safe span attribute keys (Zero-PII)
 	ServiceNameIngress = "sovereign-ingress"

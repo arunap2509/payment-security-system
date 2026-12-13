@@ -17,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/constants"
+	"github.com/arunap2509/payment-security-system/services/sovereign-ingress/internal/redact"
 )
 
 // IdentityInput carries PII to be envelope-encrypted and stored on enrollment.
@@ -24,22 +25,22 @@ type IdentityInput struct {
 	AccountToken   string
 	CardToken      string
 	HomeRegion     string
-	HolderName     string
-	PhoneE164      string
-	Email          string
-	FCMDeviceToken string
+	HolderName     redact.RedactedString
+	PhoneE164      redact.RedactedString
+	Email          redact.RedactedString
+	FCMDeviceToken redact.RedactedString
 	PANLast4       string
 }
 
 // IdentityOutput carries decrypted PII returned strictly for in-country notification resolution.
 type IdentityOutput struct {
-	AccountToken   string `json:"account_token"`
-	HomeRegion     string `json:"home_region"`
-	HolderName     string `json:"holder_name"`
-	PhoneE164      string `json:"phone_e164"`
-	Email          string `json:"email"`
-	FCMDeviceToken string `json:"fcm_device_token,omitempty"`
-	PANLast4       string `json:"pan_last4"`
+	AccountToken   string                `json:"account_token"`
+	HomeRegion     string                `json:"home_region"`
+	HolderName     redact.RedactedString `json:"holder_name"`
+	PhoneE164      redact.RedactedString `json:"phone_e164"`
+	Email          redact.RedactedString `json:"email"`
+	FCMDeviceToken redact.RedactedString `json:"fcm_device_token,omitempty"`
+	PANLast4       string                `json:"pan_last4"`
 }
 
 type sealedPIIPayload struct {
@@ -62,9 +63,16 @@ type KMSClient interface {
 	Decrypt(ctx context.Context, params *kms.DecryptInput, optFns ...func(*kms.Options)) (*kms.DecryptOutput, error)
 }
 
+// ErrNotFound is returned when an account_token has no record in the PII vault.
+var ErrNotFound = errors.New("identity not found")
+
+type rowQuerier interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}
+
 // PostgresVault persists KMS envelope-encrypted PII in PostgreSQL.
 type PostgresVault struct {
-	pool     *pgxpool.Pool
+	pool     rowQuerier
 	kms      KMSClient
 	keyAlias string
 }
@@ -102,20 +110,21 @@ func (v *PostgresVault) Upsert(ctx context.Context, rec IdentityInput) (string, 
 	if err != nil {
 		return "", fmt.Errorf("kms generate data key: %w", err)
 	}
-	defer clearBytes(dekOut.Plaintext)
+	defer clear(dekOut.Plaintext)
 
 	plaintext, err := json.Marshal(sealedPIIPayload{
-		HolderName:     rec.HolderName,
-		PhoneE164:      rec.PhoneE164,
-		Email:          rec.Email,
-		FCMDeviceToken: rec.FCMDeviceToken,
+		HolderName:     rec.HolderName.Expose(),
+		PhoneE164:      rec.PhoneE164.Expose(),
+		Email:          rec.Email.Expose(),
+		FCMDeviceToken: rec.FCMDeviceToken.Expose(),
 		PANLast4:       rec.PANLast4,
 	})
 	if err != nil {
 		return "", fmt.Errorf("marshal pii payload: %w", err)
 	}
+	defer clear(plaintext)
 
-	nonce, ciphertext, err := encryptAESGCM(dekOut.Plaintext, plaintext)
+	nonce, ciphertext, err := encryptAESGCM(dekOut.Plaintext, plaintext, []byte(rec.AccountToken))
 	if err != nil {
 		return "", err
 	}
@@ -162,6 +171,9 @@ func (v *PostgresVault) GetByAccountToken(ctx context.Context, accountToken stri
 		accountToken,
 	).Scan(&homeRegion, &encryptedDEK, &nonce, &ciphertext)
 	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrNotFound
+		}
 		return nil, fmt.Errorf("select pii_identities: %w", err)
 	}
 
@@ -174,12 +186,13 @@ func (v *PostgresVault) GetByAccountToken(ctx context.Context, accountToken stri
 	if err != nil {
 		return nil, fmt.Errorf("kms decrypt dek: %w", err)
 	}
-	defer clearBytes(decOut.Plaintext)
+	defer clear(decOut.Plaintext)
 
-	plaintext, err := decryptAESGCM(decOut.Plaintext, nonce, ciphertext)
+	plaintext, err := decryptAESGCM(decOut.Plaintext, nonce, ciphertext, []byte(accountToken))
 	if err != nil {
 		return nil, err
 	}
+	defer clear(plaintext)
 
 	var payload sealedPIIPayload
 	if err := json.Unmarshal(plaintext, &payload); err != nil {
@@ -189,15 +202,15 @@ func (v *PostgresVault) GetByAccountToken(ctx context.Context, accountToken stri
 	return &IdentityOutput{
 		AccountToken:   accountToken,
 		HomeRegion:     homeRegion,
-		HolderName:     payload.HolderName,
-		PhoneE164:      payload.PhoneE164,
-		Email:          payload.Email,
-		FCMDeviceToken: payload.FCMDeviceToken,
+		HolderName:     redact.RedactedString(payload.HolderName),
+		PhoneE164:      redact.RedactedString(payload.PhoneE164),
+		Email:          redact.RedactedString(payload.Email),
+		FCMDeviceToken: redact.RedactedString(payload.FCMDeviceToken),
 		PANLast4:       payload.PANLast4,
 	}, nil
 }
 
-func encryptAESGCM(key, plaintext []byte) ([]byte, []byte, error) {
+func encryptAESGCM(key, plaintext, aad []byte) ([]byte, []byte, error) {
 	block, err := aes.NewCipher(key)
 	if err != nil {
 		return nil, nil, fmt.Errorf("aes new cipher: %w", err)
@@ -210,10 +223,10 @@ func encryptAESGCM(key, plaintext []byte) ([]byte, []byte, error) {
 	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
 		return nil, nil, fmt.Errorf("generate nonce: %w", err)
 	}
-	return nonce, gcm.Seal(nil, nonce, plaintext, nil), nil
+	return nonce, gcm.Seal(nil, nonce, plaintext, aad), nil
 }
 
-func decryptAESGCM(key, nonce, ciphertext []byte) ([]byte, error) {
+func decryptAESGCM(key, nonce, ciphertext, aad []byte) ([]byte, error) {
 	block, err := aes.NewCipher(key)
 	if err != nil {
 		return nil, fmt.Errorf("aes new cipher: %w", err)
@@ -222,15 +235,9 @@ func decryptAESGCM(key, nonce, ciphertext []byte) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("aes new gcm: %w", err)
 	}
-	plaintext, err := gcm.Open(nil, nonce, ciphertext, nil)
+	plaintext, err := gcm.Open(nil, nonce, ciphertext, aad)
 	if err != nil {
 		return nil, fmt.Errorf("aes gcm open: %w", err)
 	}
 	return plaintext, nil
-}
-
-func clearBytes(b []byte) {
-	for i := range b {
-		b[i] = 0
-	}
 }
