@@ -4,3 +4,4 @@ Short, high-signal notes on architectural concepts and deep-dive topics discover
 
 * [Postgres 19 & Floci Payment Cryptography](postgres-19-and-floci-hsm.md) — Volume mount changes in PG 19 and TR-31 HMAC key specs in Floci.
 * [Sovereign Ingress Hardening](sovereign-ingress-hardening.md) — PII redaction, AES-GCM AAD, ASCII validation, consumer interfaces, HTTP/shutdown safety, and bulkheads.
+* [Global API Gateway (Envoy mTLS)](envoy-grpc-mtls-gateway.md) — Static Envoy v3 HTTP/2 gRPC routing, mTLS termination, circuit breakers, and Jaeger OTLP tracing.

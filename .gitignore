@@ -10,3 +10,4 @@ coverage.txt
 .archify/
 architecture-diagram.bak.html
 transcript/
+infra/certs/

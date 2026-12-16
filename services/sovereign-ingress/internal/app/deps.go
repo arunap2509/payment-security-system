@@ -2,7 +2,10 @@ package app
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"fmt"
+	"os"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
@@ -12,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
+	grpccreds "google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 
 	sovereignv1 "github.com/arunap2509/payment-security-system/services/sovereign-ingress/gen/go/sovereign/v1"
@@ -62,9 +66,15 @@ func New(ctx context.Context, cfg config.Config) (*Dependencies, error) {
 		o.BaseEndpoint = aws.String(cfg.FlociEndpoint)
 	})
 
+	gwCreds, err := buildGatewayCredentials(cfg)
+	if err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("gateway credentials: %w", err)
+	}
+
 	conn, err := grpc.NewClient(
 		cfg.GatewayAddr,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithTransportCredentials(gwCreds),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 	)
 	if err != nil {
@@ -94,4 +104,31 @@ func (d *Dependencies) Close() {
 	if d.pool != nil {
 		d.pool.Close()
 	}
+}
+
+func buildGatewayCredentials(cfg config.Config) (grpccreds.TransportCredentials, error) {
+	if !cfg.HasGatewayMTLS() {
+		return insecure.NewCredentials(), nil
+	}
+
+	caPEM, err := os.ReadFile(cfg.GatewayTLSCA)
+	if err != nil {
+		return nil, fmt.Errorf("read gateway CA: %w", err)
+	}
+	caPool := x509.NewCertPool()
+	if !caPool.AppendCertsFromPEM(caPEM) {
+		return nil, fmt.Errorf("parse gateway CA PEM")
+	}
+
+	clientCert, err := tls.LoadX509KeyPair(cfg.GatewayTLSCert, cfg.GatewayTLSKey)
+	if err != nil {
+		return nil, fmt.Errorf("load gateway client keypair: %w", err)
+	}
+
+	return grpccreds.NewTLS(&tls.Config{
+		RootCAs:      caPool,
+		Certificates: []tls.Certificate{clientCert},
+		ServerName:   cfg.GatewayTLSServerName,
+		MinVersion:   tls.VersionTLS13,
+	}), nil
 }

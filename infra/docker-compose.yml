@@ -12,6 +12,17 @@ services:
       timeout: 3s
       retries: 12
 
+  floci-ui:
+    image: floci/floci-ui:0.11.0
+    container_name: pss-floci-ui
+    ports:
+      - "4500:4500"
+    environment:
+      - FLOCI_ENDPOINT=http://floci:4566
+    depends_on:
+      floci:
+        condition: service_healthy
+
   postgres:
     image: postgres:19-alpine
     container_name: pss-postgres
@@ -34,7 +45,23 @@ services:
     container_name: pss-jaeger
     ports:
       - "16686:16686"
+      - "4317:4317"
       - "4318:4318"
+
+  global-api-gw:
+    image: envoyproxy/envoy:v1.40.2
+    container_name: pss-global-api-gw
+    command: ["-c", "/etc/envoy/envoy.yaml", "--service-cluster", "global-api-gw"]
+    ports:
+      - "9090:9090"
+      - "9901:9901"
+    volumes:
+      - ./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+      - ./certs:/etc/envoy/certs:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - jaeger
 
   toxiproxy:
     image: ghcr.io/shopify/toxiproxy:2.13.0

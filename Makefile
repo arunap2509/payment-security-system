@@ -1,4 +1,4 @@
-.PHONY: guard test test-unit test-integration check fmt hooks infra-up infra-down infra-bootstrap migrate-up migrate-status
+.PHONY: guard test test-unit test-integration check fmt hooks infra-up infra-down infra-bootstrap migrate-up migrate-status certs-dev
 
 GO_MODS := $(wildcard services/*/go.mod)
 
@@ -76,3 +76,6 @@ migrate-up:
 
 migrate-status:
 	cd services/sovereign-ingress && MIGRATIONS_DIR=$(CURDIR)/infra/migrations go run ./cmd/migrate status
+
+certs-dev:
+	./infra/scripts/gen-dev-certs.sh
