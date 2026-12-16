@@ -6,10 +6,16 @@
 
 ## 1. Scope & Milestones
 Feature 02 replaces the mock `gw-stub` with the real sub-500ms Zero-PII Global Core fast path:
-- **2A — `global-api-gw` (Envoy Proxy, Active):** Static `infra/envoy/envoy.yaml` (`envoyproxy/envoy:v1.40.2`) terminating mTLS on `:9090`, enforcing HTTP/2 gRPC timeouts, circuit breakers, and outlier detection, and emitting OTel spans to Jaeger v2. Initially routes to `gw-stub` (`:9091`) until `decision-router` is ready.
-- **2B — `decision-router` (Go, Planned):** Stateless gRPC server resolving `card_token → account_token`, executing 1ms rules, atomic Redis velocity checks, and ML scoring.
-- **2C — `redis-cluster` (Redis / Valkey, Planned):** Atomic Lua sliding-window velocity counters + in-country cumulative POS stand-in cap (`standin:<card_token>`).
-- **2D — `ml-classifier` (Planned):** Stateless LightGBM/XGBoost inference (`15–25ms` P99).
+- **2A — `global-api-gw` (Envoy Proxy, Complete):** Static `infra/envoy/envoy.yaml` (`envoyproxy/envoy:v1.40.2`) terminating TLS 1.3 mTLS on `:9090`, routing `/RegisterCardToken` → `card-token-index` (`:9092`) and `/AuthorizeTransaction` → `decision-router` (`:9091`).
+- **2B — `card-token-index` + `decision-router` + `redis` (Active):**
+  - `services/card-token-index`: Small Go gRPC service persisting `card_token → { account_token, home_region }` to Floci DynamoDB `CardTokenIndex` and warming Redis (`cti:<card_token>`).
+  - `services/decision-router`: Single-purpose Go gRPC service for `AuthorizeTransaction`: `tx_id` idempotency → `card_token → account_token` lookup (Redis → DynamoDB) → 1ms deterministic rules + atomic Redis Lua velocity (`account_token`) → `Scorer` (`0–100`) → `APPROVE` / `GRAY_ZONE` / `DECLINE`.
+  - `redis:8.6.10-alpine`: Hot token cache, rule config, velocity counters, and geo state.
+- **2C — `ml-classifier` (Next):** Swap deterministic heuristic `Scorer` for Go `leaves` (LightGBM/XGBoost) or Python ONNX sidecar.
+
+### Confirmed Packages & Images (Milestone 2B)
+- **Container Image:** `redis:8.6.10-alpine`
+- **Go Packages:** `github.com/redis/go-redis/v9` (`v9.24.1`), `github.com/aws/aws-sdk-go-v2/service/dynamodb`, `google.golang.org/grpc`, `go.opentelemetry.io/otel`
 
 ---
 

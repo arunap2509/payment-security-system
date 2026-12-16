@@ -18,3 +18,4 @@ Reference of CLI commands used in this repository—why each exists and when to 
 | `make migrate-up` | Applies pending Goose SQL migrations (`infra/migrations/`) to PostgreSQL 19. | Once after `make infra-up` or when adding a new migration file. |
 | `make migrate-status` | Displays applied vs. pending Goose migrations in PostgreSQL 19. | When verifying schema state before starting services. |
 | `make certs-dev` | Generates gitignored local dev mTLS certs (`infra/certs/`) for `sovereign-ingress` ↔ `global-api-gw` (Envoy). | Once before starting `global-api-gw` in Docker Compose. |
+| `make seed-rules` | Populates `pss-redis` with deterministic Risk Ops rules (`cfg:blocked_mccs`, `cfg:denylist_merchants`, `cfg:blocked_regions`, `cfg:rule_thresholds`). | After starting `pss-redis` or updating Risk Ops policy rules. |

@@ -53,6 +53,18 @@ else
     --key-arn "$MAC_KEY_ARN"
 fi
 
+CTI_TABLE="CardTokenIndex"
+if aws --endpoint-url="$ENDPOINT" dynamodb describe-table --table-name "$CTI_TABLE" >/dev/null 2>&1; then
+  echo "==> DynamoDB table ${CTI_TABLE} already exists"
+else
+  echo "==> Creating DynamoDB table ${CTI_TABLE}..."
+  aws --endpoint-url="$ENDPOINT" dynamodb create-table \
+    --table-name "$CTI_TABLE" \
+    --attribute-definitions AttributeName=card_token,AttributeType=S \
+    --key-schema AttributeName=card_token,KeyType=HASH \
+    --billing-mode PAY_PER_REQUEST >/dev/null
+fi
+
 cat > "$ENV_FILE" <<EOF
 FLOCI_ENDPOINT=${ENDPOINT}
 AWS_DEFAULT_REGION=${REGION}

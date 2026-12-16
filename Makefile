@@ -1,4 +1,4 @@
-.PHONY: guard test test-unit test-integration check fmt hooks infra-up infra-down infra-bootstrap migrate-up migrate-status certs-dev
+.PHONY: guard test test-unit test-integration check fmt hooks infra-up infra-down infra-bootstrap migrate-up migrate-status certs-dev seed-rules
 
 GO_MODS := $(wildcard services/*/go.mod)
 
@@ -79,3 +79,6 @@ migrate-status:
 
 certs-dev:
 	./infra/scripts/gen-dev-certs.sh
+
+seed-rules:
+	./infra/scripts/seed-rules.sh

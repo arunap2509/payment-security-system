@@ -10,7 +10,7 @@ This directory breaks Phase 1 into self-contained, reviewable feature specificat
 | Order | Feature Spec | Components Covered | Status |
 | :--- | :--- | :--- | :--- |
 | **01** | [01-sovereign-ingress-flow.md](01-sovereign-ingress-flow.md) | `event-collector`, `anonymizer`, `pii-vault` (+ `infra` bootstrap) | Complete (`POST /v1/enroll`, `POST /v1/payments/authorize`, OTel Jaeger v2 verified) |
-| **02** | [02-global-core-fast-path.md](02-global-core-fast-path.md) | `global-api-gw` (Envoy), `decision-router` (Go), `redis-cluster`, `ml-classifier` (`leaves` / FastAPI) | In Progress (Milestone 2A: `global-api-gw`) |
+| **02** | [02-global-core-fast-path.md](02-global-core-fast-path.md) | `global-api-gw` (Envoy), `card-token-index`, `decision-router` (Go), `redis` (`8.6.10`), `ml-classifier` | In Progress (2A + 2B complete; 2C `ml-classifier` next) |
 | **03** | `03-async-streaming-durability.md` *(Planned)* | `kafka-cluster` (Redpanda), `apache-flink` (2.3 SQL), `dynamodb` (3 tables) | Pending |
 | **04** | `04-out-of-band-notifications.md` *(Planned)* | `global-event-bus` (EventBridge), `in-country-notif` (Floci SQS+DLQ) | Pending |
 

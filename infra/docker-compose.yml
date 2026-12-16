@@ -23,6 +23,30 @@ services:
       floci:
         condition: service_healthy
 
+  redis:
+    image: redis:8.6.10-alpine
+    container_name: pss-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-insight:
+    image: redis/redisinsight:3.12.0
+    container_name: pss-redis-insight
+    ports:
+      - "5540:5540"
+    environment:
+      - RI_REDIS_HOST1=redis
+      - RI_REDIS_PORT1=6379
+      - RI_REDIS_ALIAS1=pss-redis
+    depends_on:
+      redis:
+        condition: service_healthy
+
   postgres:
     image: postgres:19-alpine
     container_name: pss-postgres
