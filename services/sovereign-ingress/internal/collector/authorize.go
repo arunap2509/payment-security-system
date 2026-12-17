@@ -74,17 +74,35 @@ func (h *Handler) HandleAuthorize(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if isTimeoutOrUnavailable(err) {
-			if canFailOpenPOS(channel, currency, req.AmountMinor) {
-				span.SetAttributes(
-					attribute.String(constants.AttrVerdict, constants.VerdictApproveDegraded),
-					attribute.Bool(constants.AttrFailOpen, true),
-				)
-				writeJSON(w, http.StatusOK, AuthorizeResponse{
-					TxID:      req.TxID,
-					CardToken: cardToken,
-					Verdict:   constants.VerdictApproveDegraded,
-				})
-				return
+			mcc := strings.TrimSpace(req.MCC)
+			if canFailOpenPOS(channel, currency, mcc, req.AmountMinor) && h.standIn != nil {
+				maxSpend := constants.StandInMaxSpendMinor[currency]
+				allowed, standInErr := h.standIn.AllowStandIn(r.Context(), cardToken, currency, req.AmountMinor, constants.StandInMaxSwipes, maxSpend)
+				if standInErr == nil {
+					if allowed {
+						span.SetAttributes(
+							attribute.String(constants.AttrVerdict, constants.VerdictApproveDegraded),
+							attribute.Bool(constants.AttrFailOpen, true),
+						)
+						writeJSON(w, http.StatusOK, AuthorizeResponse{
+							TxID:      req.TxID,
+							CardToken: cardToken,
+							Verdict:   constants.VerdictApproveDegraded,
+						})
+						return
+					}
+					span.SetAttributes(
+						attribute.String(constants.AttrVerdict, constants.VerdictDeclineStandInLimit),
+						attribute.Bool(constants.AttrFailOpen, false),
+					)
+					writeJSON(w, http.StatusOK, AuthorizeResponse{
+						TxID:      req.TxID,
+						CardToken: cardToken,
+						Verdict:   constants.VerdictDeclineStandInLimit,
+					})
+					return
+				}
+				slog.Warn("in-country stand-in limiter failed; failing closed", "err", standInErr)
 			}
 			span.SetAttributes(
 				attribute.String(constants.AttrVerdict, constants.VerdictDeclineTimeout),
@@ -156,8 +174,11 @@ func validateAuthorize(req AuthorizeRequest) (string, string) {
 	return rawIdentifier, ""
 }
 
-func canFailOpenPOS(channel, currency string, amountMinor int64) bool {
+func canFailOpenPOS(channel, currency, mcc string, amountMinor int64) bool {
 	if channel != constants.ChannelPOS {
+		return false
+	}
+	if constants.StandInBlockedMCCs[mcc] {
 		return false
 	}
 	capMinor, ok := constants.FailOpenCapsMinor[currency]

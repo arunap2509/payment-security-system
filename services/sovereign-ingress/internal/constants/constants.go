@@ -20,6 +20,7 @@ const (
 	VerdictApprove               = "APPROVE"
 	VerdictApproveDegraded       = "APPROVE_DEGRADED"
 	VerdictDeclineTimeout        = "DECLINE_TIMEOUT"
+	VerdictDeclineStandInLimit   = "DECLINE_STANDIN_LIMIT"
 	VerdictDeclineHSMUnavailable = "DECLINE_HSM_UNAVAILABLE"
 
 	// Error codes & HTTP limits
@@ -43,11 +44,17 @@ const (
 	EnrollStatusReady = "ENROLLED"
 
 	// Timeouts & SLA budgets
-	DefaultFlociTimeout      = 100 * time.Millisecond
-	DefaultDownstreamTimeout = 290 * time.Millisecond
-	IngressSLACap            = 400 * time.Millisecond
-	ControlPlaneSLACap       = 2 * time.Second
-	HTTPReadHeaderTimeout    = 5 * time.Second
+	DefaultFlociTimeout        = 100 * time.Millisecond
+	DefaultDownstreamTimeout   = 290 * time.Millisecond
+	DefaultStandInLimitTimeout = 20 * time.Millisecond
+	IngressSLACap              = 400 * time.Millisecond
+	ControlPlaneSLACap         = 2 * time.Second
+	HTTPReadHeaderTimeout      = 5 * time.Second
+
+	// In-country stand-in cap (POS outage fallback)
+	RedisPrefixStandIn         = "standin:"
+	StandInWindowSeconds       = 3600
+	StandInMaxSwipes     int64 = 3
 
 	// OpenTelemetry service names & safe span attribute keys (Zero-PII)
 	ServiceNameIngress = "sovereign-ingress"
@@ -67,4 +74,19 @@ var FailOpenCapsMinor = map[string]int64{
 	"USD": 10000,
 	"INR": 850000,
 	"EUR": 9200,
+}
+
+// StandInMaxSpendMinor defines cumulative 1-hour stand-in spend ceilings per card_token.
+var StandInMaxSpendMinor = map[string]int64{
+	"USD": 20000,
+	"INR": 1700000,
+	"EUR": 18400,
+}
+
+// StandInBlockedMCCs lists high-risk/cash-equivalent MCCs never eligible for offline stand-in.
+var StandInBlockedMCCs = map[string]bool{
+	"6011": true, // ATM / Cash Disbursement
+	"4829": true, // Wire Transfer Money Orders
+	"6051": true, // Quasi-Cash / Crypto
+	"7995": true, // Gambling
 }

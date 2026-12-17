@@ -17,6 +17,7 @@ type Config struct {
 	GatewayTLSCert       string
 	GatewayTLSKey        string
 	GatewayTLSServerName string
+	InCountryRedisAddr   string
 	DatabaseURL          string
 	MigrationsDir        string
 	Region               string
@@ -48,6 +49,7 @@ func Load() Config {
 		GatewayTLSCert:       os.Getenv("GW_TLS_CERT"),
 		GatewayTLSKey:        os.Getenv("GW_TLS_KEY"),
 		GatewayTLSServerName: envOr("GW_TLS_SERVER_NAME", "global-api-gw"),
+		InCountryRedisAddr:   envOr("IN_COUNTRY_REDIS_ADDR", "localhost:6379"),
 		DatabaseURL:          envOr("DATABASE_URL", "postgres://sovereign:sovereign_dev@localhost:5432/pii_vault?sslmode=disable"),
 		MigrationsDir:        os.Getenv("MIGRATIONS_DIR"),
 		Region:               envOr("REGION", constants.DefaultHomeRegion),

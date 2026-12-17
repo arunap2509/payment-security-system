@@ -13,6 +13,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/kms"
 	"github.com/aws/aws-sdk-go-v2/service/paymentcryptographydata"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	grpccreds "google.golang.org/grpc/credentials"
@@ -30,6 +31,7 @@ type Dependencies struct {
 	Handler *collector.Handler
 	pool    *pgxpool.Pool
 	grpc    *grpc.ClientConn
+	rdb     *redis.Client
 }
 
 // New initializes Postgres, Floci AWS clients, and the gRPC gateway connection.
@@ -82,22 +84,28 @@ func New(ctx context.Context, cfg config.Config) (*Dependencies, error) {
 		return nil, fmt.Errorf("dial gateway %s: %w", cfg.GatewayAddr, err)
 	}
 
+	rdb := redis.NewClient(&redis.Options{Addr: cfg.InCountryRedisAddr})
+
 	handler := collector.NewHandler(
 		anonymizer.NewFlociHSMTokenizer(pcpClient, cfg.PaymentCryptoKeyARN),
 		vault.NewPostgresVault(pool, kmsClient, cfg.KMSKeyAlias),
 		sovereignv1.NewGlobalGatewayStubClient(conn),
 		cfg.Region,
-	)
+	).WithStandIn(collector.NewRedisStandInLimiter(rdb))
 
 	return &Dependencies{
 		Handler: handler,
 		pool:    pool,
 		grpc:    conn,
+		rdb:     rdb,
 	}, nil
 }
 
-// Close releases database and gRPC connections.
+// Close releases database, Redis, and gRPC connections.
 func (d *Dependencies) Close() {
+	if d.rdb != nil {
+		_ = d.rdb.Close()
+	}
 	if d.grpc != nil {
 		_ = d.grpc.Close()
 	}

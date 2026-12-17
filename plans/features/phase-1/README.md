@@ -18,9 +18,7 @@ This directory breaks Phase 1 into self-contained, reviewable feature specificat
 
 The following architectural items were intentionally deferred from Day-0 `sovereign-ingress` until their backing infrastructure (Redis / Global Core) is built or traffic scales:
 
-1. **Cumulative POS Stand-In Cap (`APPROVE_DEGRADED`):**
-   - *Gap:* `canFailOpenPOS` is currently stateless (`amount_minor < cap_minor`), allowing repeated sub-cap swipes during an outage.
-   - *Target Fix:* Add an in-country Redis atomic Lua script (`INCRBY` + `EXPIRE` on `standin:<card_token>`, fail-closed on Redis error) when Redis is introduced in Feature 02. Never use an in-memory `sync.Mutex` map (breaks across N replicas).
+1. **Cumulative POS Stand-In Cap (`APPROVE_DEGRADED`):** *(Done)* Implemented via atomic Redis Lua (`standin:<currency>:<card_token>`, max 3 swipes / 1h spend cap) + cash-out MCC guardrails + `200 DECLINE_STANDIN_LIMIT` in `sovereign-ingress`. (Durable STIP advice outbox & hotlist sync deferred to Features 03–04.)
 2. **Control Plane vs. Data Plane Binary Split:**
    - *Current:* `POST /v1/enroll` is isolated in-process via a `64`-slot `enrollSem` bulkhead.
    - *Target Fix:* Split `cmd/sovereign-ingress` into separate Control Plane (`/v1/enroll`) and Data Plane (`/v1/payments/authorize`) `cmd/` binaries/deployments so Postgres failovers or bulk enrollment spikes share zero fate with the `400ms` Data Plane SLA.

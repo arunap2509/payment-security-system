@@ -36,6 +36,7 @@ type Handler struct {
 	tokenizer  anonymizer.Tokenizer
 	vault      IdentityUpserter
 	gateway    GatewayClient
+	standIn    StandInLimiter
 	homeRegion string
 	enrollSem  chan struct{}
 }
@@ -55,6 +56,12 @@ func NewHandler(tokenizer anonymizer.Tokenizer, v IdentityUpserter, gw GatewayCl
 		homeRegion: homeRegion,
 		enrollSem:  make(chan struct{}, constants.DefaultEnrollMaxConcurrency),
 	}
+}
+
+// WithStandIn attaches an in-country stand-in limiter for POS outage fail-open caps.
+func (h *Handler) WithStandIn(limiter StandInLimiter) *Handler {
+	h.standIn = limiter
+	return h
 }
 
 // HandleEnroll processes POST /v1/enroll (Control Plane).

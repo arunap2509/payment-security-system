@@ -25,6 +25,17 @@ type stubAuthGateway struct {
 	calls int
 }
 
+type stubStandIn struct {
+	allowed bool
+	err     error
+	calls   int
+}
+
+func (s *stubStandIn) AllowStandIn(_ context.Context, _, _ string, _, _, _ int64) (bool, error) {
+	s.calls++
+	return s.allowed, s.err
+}
+
 func (s *stubAuthGateway) RegisterCardToken(_ context.Context, _ *sovereignv1.RegisterCardTokenRequest, _ ...grpc.CallOption) (*sovereignv1.RegisterCardTokenResponse, error) {
 	return &sovereignv1.RegisterCardTokenResponse{Registered: true, Status: constants.StatusRegistered}, nil
 }
@@ -123,10 +134,11 @@ func TestHandleAuthorize(t *testing.T) {
 
 	t.Run("e4 timeout fails open for POS under cap and fails closed otherwise", func(t *testing.T) {
 		gw := &stubAuthGateway{err: status.Error(codes.DeadlineExceeded, "timeout")}
-		h := NewHandler(&stubTokenizer{token: "crd_v1_abc"}, &stubVault{}, gw, constants.DefaultHomeRegion)
+		h := NewHandler(&stubTokenizer{token: "crd_v1_abc"}, &stubVault{}, gw, constants.DefaultHomeRegion).
+			WithStandIn(&stubStandIn{allowed: true})
 
 		// POS under $100 USD cap -> 200 APPROVE_DEGRADED
-		posUnder := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":5000,"currency":"USD","merchant_id":"mrc_1","channel":"POS"}`
+		posUnder := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":5000,"currency":"USD","merchant_id":"mrc_1","mcc":"5411","channel":"POS"}`
 		rec1 := httptest.NewRecorder()
 		h.HandleAuthorize(rec1, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(posUnder)))
 		if rec1.Code != http.StatusOK {
@@ -139,7 +151,7 @@ func TestHandleAuthorize(t *testing.T) {
 		}
 
 		// POS at/over $100 USD cap -> 504 DECLINE_TIMEOUT
-		posOver := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":10000,"currency":"USD","merchant_id":"mrc_1","channel":"POS"}`
+		posOver := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":10000,"currency":"USD","merchant_id":"mrc_1","mcc":"5411","channel":"POS"}`
 		rec2 := httptest.NewRecorder()
 		h.HandleAuthorize(rec2, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(posOver)))
 		if rec2.Code != http.StatusGatewayTimeout {
@@ -147,7 +159,7 @@ func TestHandleAuthorize(t *testing.T) {
 		}
 
 		// ECOM under cap -> 504 DECLINE_TIMEOUT
-		ecomUnder := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":5000,"currency":"USD","merchant_id":"mrc_1","channel":"ECOM"}`
+		ecomUnder := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":5000,"currency":"USD","merchant_id":"mrc_1","mcc":"5411","channel":"ECOM"}`
 		rec3 := httptest.NewRecorder()
 		h.HandleAuthorize(rec3, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(ecomUnder)))
 		if rec3.Code != http.StatusGatewayTimeout {
@@ -155,11 +167,45 @@ func TestHandleAuthorize(t *testing.T) {
 		}
 
 		// Unknown currency on POS -> 504 DECLINE_TIMEOUT
-		unknownCurr := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":500,"currency":"JPY","merchant_id":"mrc_1","channel":"POS"}`
+		unknownCurr := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":500,"currency":"JPY","merchant_id":"mrc_1","mcc":"5411","channel":"POS"}`
 		rec4 := httptest.NewRecorder()
 		h.HandleAuthorize(rec4, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(unknownCurr)))
 		if rec4.Code != http.StatusGatewayTimeout {
 			t.Fatalf("unknown currency status = %d, want 504", rec4.Code)
+		}
+
+		// High-risk cash-out MCC (6011 ATM) on POS -> 504 DECLINE_TIMEOUT
+		blockedMCC := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":5000,"currency":"USD","merchant_id":"mrc_1","mcc":"6011","channel":"POS"}`
+		rec5 := httptest.NewRecorder()
+		h.HandleAuthorize(rec5, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(blockedMCC)))
+		if rec5.Code != http.StatusGatewayTimeout {
+			t.Fatalf("blocked stand-in MCC status = %d, want 504", rec5.Code)
+		}
+	})
+
+	t.Run("cumulative stand-in cap exceeded returns 200 DECLINE_STANDIN_LIMIT and Redis error fails closed", func(t *testing.T) {
+		gw := &stubAuthGateway{err: status.Error(codes.DeadlineExceeded, "timeout")}
+		posBody := `{"tx_id":"` + validTxID + `","card_number":"4111111111111111","amount_minor":5000,"currency":"USD","merchant_id":"mrc_1","mcc":"5411","channel":"POS"}`
+
+		hExceeded := NewHandler(&stubTokenizer{token: "crd_v1_abc"}, &stubVault{}, gw, constants.DefaultHomeRegion).
+			WithStandIn(&stubStandIn{allowed: false})
+		rec1 := httptest.NewRecorder()
+		hExceeded.HandleAuthorize(rec1, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(posBody)))
+		if rec1.Code != http.StatusOK {
+			t.Fatalf("stand-in cap exceeded status = %d, want 200", rec1.Code)
+		}
+		var out1 AuthorizeResponse
+		_ = json.NewDecoder(rec1.Body).Decode(&out1)
+		if out1.Verdict != constants.VerdictDeclineStandInLimit {
+			t.Fatalf("verdict = %q, want %q", out1.Verdict, constants.VerdictDeclineStandInLimit)
+		}
+
+		hRedisErr := NewHandler(&stubTokenizer{token: "crd_v1_abc"}, &stubVault{}, gw, constants.DefaultHomeRegion).
+			WithStandIn(&stubStandIn{err: errors.New("redis down")})
+		rec2 := httptest.NewRecorder()
+		hRedisErr.HandleAuthorize(rec2, httptest.NewRequest(http.MethodPost, "/v1/payments/authorize", bytes.NewBufferString(posBody)))
+		if rec2.Code != http.StatusGatewayTimeout {
+			t.Fatalf("stand-in redis error status = %d, want 504", rec2.Code)
 		}
 	})
 
