@@ -6,11 +6,15 @@ const (
 	ServiceName = "decision-router"
 	TracerName  = "github.com/arunap2509/payment-security-system/services/decision-router"
 
-	DefaultGRPCAddr    = ":9091"
-	DefaultDynamoLimit = 100 * time.Millisecond
-	DefaultRedisLimit  = 25 * time.Millisecond
-	DefaultCacheTTL    = 24 * time.Hour
-	PolicyCacheTTL     = 5 * time.Second
+	DefaultGRPCAddr        = ":9091"
+	DefaultDynamoLimit     = 100 * time.Millisecond
+	DefaultRedisLimit      = 25 * time.Millisecond
+	DefaultMLTimeout       = 50 * time.Millisecond
+	DefaultCacheTTL        = 24 * time.Hour
+	PolicyCacheTTL         = 5 * time.Second
+	DefaultMLClassifierURL = "http://localhost:8000"
+	MLScorePath            = "/v1/score"
+	ScorerModeHeuristic    = "heuristic"
 
 	TableCardTokenIndex = "CardTokenIndex"
 	AttrCardToken       = "card_token"

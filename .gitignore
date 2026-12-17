@@ -11,3 +11,6 @@ coverage.txt
 architecture-diagram.bak.html
 transcript/
 infra/certs/
+.venv/
+__pycache__/
+services/ml-classifier/data/

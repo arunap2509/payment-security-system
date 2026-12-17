@@ -1,6 +1,6 @@
 # Feature 02: Global Core Fast-Path (`global-api-gw` → `decision-router` → `redis` + `ml-classifier`)
 
-> **Status:** In Progress (Milestone 2A: `global-api-gw` Envoy + mTLS)  
+> **Status:** Complete (Milestones 2A–2C verified end-to-end)  
 > **Master Blueprint:** [docs/final-blueprint.json](../../../docs/final-blueprint.json)  
 > **Phase 1 Tech Stack:** [docs/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md](../../../docs/PHASE_1_TECH_STACK_AND_ARCHITECTURE.md)
 
@@ -11,7 +11,7 @@ Feature 02 replaces the mock `gw-stub` with the real sub-500ms Zero-PII Global C
   - `services/card-token-index`: Small Go gRPC service persisting `card_token → { account_token, home_region }` to Floci DynamoDB `CardTokenIndex` and warming Redis (`cti:<card_token>`).
   - `services/decision-router`: Single-purpose Go gRPC service for `AuthorizeTransaction`: `tx_id` idempotency → `card_token → account_token` lookup (Redis → DynamoDB) → 1ms deterministic rules + atomic Redis Lua velocity (`account_token`) → `Scorer` (`0–100`) → `APPROVE` / `GRAY_ZONE` / `DECLINE`.
   - `redis:8.6.10-alpine`: Hot token cache, rule config, velocity counters, and geo state.
-- **2C — `ml-classifier` (Next):** Swap deterministic heuristic `Scorer` for Go `leaves` (LightGBM/XGBoost) or Python ONNX sidecar.
+- **2C — `ml-classifier` (Complete):** Python FastAPI (`:8000`, `POST /v1/score`) serving trained XGBoost (`3.4.1`) or LightGBM (`4.7.0`) artifacts (`MODEL_BACKEND=xgboost|lightgbm`) with OTel Jaeger tracing, called by `decision-router`'s persistent HTTP `Scorer` client (`50ms` timeout).
 
 ### Confirmed Packages & Images (Milestone 2B)
 - **Container Image:** `redis:8.6.10-alpine`

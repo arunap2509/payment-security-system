@@ -99,6 +99,7 @@ func (s *GRPCServer) AuthorizeTransaction(ctx context.Context, req *sovereignv1.
 		MCC:             strings.TrimSpace(req.GetMcc()),
 		Swipes10Min:     velState.Swipes10Min,
 		Spend1HourMinor: velState.Spend1HourMinor,
+		HourOfDay:       time.Now().UTC().Hour(),
 	})
 	if err != nil {
 		slog.Error("ml scorer failed", "err", err)

@@ -79,10 +79,15 @@ func run(ctx context.Context) error {
 		return fmt.Errorf("listen %s: %w", cfg.GRPCAddr, err)
 	}
 
+	var riskScorer scorer.Scorer = scorer.NewHeuristicScorer()
+	if !strings.EqualFold(cfg.MLClassifierURL, constants.ScorerModeHeuristic) {
+		riskScorer = scorer.NewHTTPClient(cfg.MLClassifierURL, constants.DefaultMLTimeout)
+	}
+
 	grpcSrv := grpc.NewServer(grpc.StatsHandler(otelgrpc.NewServerHandler()))
 	sovereignv1.RegisterGlobalGatewayStubServer(
 		grpcSrv,
-		server.NewGRPCServer(store.NewRedisDynamoStore(rdb, ddbClient), scorer.NewHeuristicScorer()),
+		server.NewGRPCServer(store.NewRedisDynamoStore(rdb, ddbClient), riskScorer),
 	)
 
 	errCh := make(chan error, 1)

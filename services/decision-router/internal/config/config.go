@@ -15,6 +15,7 @@ type Config struct {
 	AWSAccessKeyID     string
 	AWSSecretAccessKey string
 	RedisAddr          string
+	MLClassifierURL    string
 	OTLPEndpoint       string
 	ShutdownTimeout    time.Duration
 }
@@ -28,6 +29,7 @@ func Load() Config {
 		AWSAccessKeyID:     envOr("AWS_ACCESS_KEY_ID", "test"),
 		AWSSecretAccessKey: envOr("AWS_SECRET_ACCESS_KEY", "test"),
 		RedisAddr:          envOr("REDIS_ADDR", "localhost:6379"),
+		MLClassifierURL:    envOr("ML_CLASSIFIER_URL", constants.DefaultMLClassifierURL),
 		OTLPEndpoint:       envOr("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4318"),
 		ShutdownTimeout:    10 * time.Second,
 	}

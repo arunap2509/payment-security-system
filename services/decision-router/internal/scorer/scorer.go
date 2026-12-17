@@ -13,6 +13,7 @@ type FeatureVector struct {
 	MCC             string
 	Swipes10Min     int64
 	Spend1HourMinor int64
+	HourOfDay       int
 }
 
 // Scorer abstracts risk model inference (heuristic baseline now; Go leaves / ONNX later).
